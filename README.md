@@ -6,6 +6,32 @@
 
 ---
 
+## 演示视频与实景预览（Demo Video & Screenshots）
+
+![Koine Contract Gate Live Preview](assets/koine-preview.gif)
+
+| 版本 | 时长 / 分辨率 | 内容说明 | 观看 / 下载 |
+| :--- | :--- | :--- | :--- |
+| **精华快剪版（45s Hook）** | 54.6s · 1080p 带中文旁白 | 一分钟速览：模糊业务需求 → 零破坏建议方案卡 → 破坏性红牌拦截 → 会后签发原话证据链 | [Koine-Contract-Gate-45s-Demo-1080p.mp4](https://github.com/Yu-hk/dsh-plugin-koine/releases/download/v0.1.0/Koine-Contract-Gate-45s-Demo-1080p.mp4) |
+| **全流程实战完整版** | 101.3s · 1080p 带中文旁白 | 完整演示极简工作台、PPT 架构跟页与现场标注、会中防误触护栏、会后签发与 4 列架构拓扑 | [Koine-Contract-Gate-Full-Showcase-1080p.mp4](https://github.com/Yu-hk/dsh-plugin-koine/releases/download/v0.1.0/Koine-Contract-Gate-Full-Showcase-1080p.mp4) |
+
+<details>
+<summary>点击展开 5 张核心界面实景截图（已配置 <code>screenshots.json</code> 供 DSH 市场展示）</summary>
+
+| 极简首页 | 会议室与模糊需求建议卡 |
+| :---: | :---: |
+| ![Dashboard](assets/01-dashboard.png) | ![Warroom](assets/02-warroom-suggestion.png) |
+
+| 会后签发台与发言原话证据链 | 统一 4-Tab 设置中心 |
+| :---: | :---: |
+| ![Signoff](assets/03-signoff-evidence.png) | ![Settings](assets/04-unified-settings.png) |
+
+![Architecture Topology](assets/05-architecture-topology.png)
+
+</details>
+
+---
+
 ## 安装与启用（Install in DeepSeek Harness）
 
 ### 方式一：通过 DSH CLI 一键安装（推荐）
