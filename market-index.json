@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Koine Plugins for DeepSeek Harness",
+    "zh": "Koine · DeepSeek Harness 插件源"
+  },
+  "description": {
+    "en": "Contract-gated legacy API adaptation and client delivery plugins powered by Koine MCP.",
+    "zh": "基于 Koine MCP 的老系统安全改造与契约门禁插件源。"
+  },
+  "metadata": {
+    "categories": {
+      "engineering": {
+        "title": {
+          "en": "Engineering",
+          "zh": "工程研发"
+        }
+      }
+    },
+    "labels": {
+      "contract-gate": {
+        "title": {
+          "en": "Contract Gate",
+          "zh": "契约门禁"
+        }
+      },
+      "legacy-api": {
+        "title": {
+          "en": "Legacy API",
+          "zh": "老系统改造"
+        }
+      },
+      "mcp": {
+        "title": {
+          "en": "MCP",
+          "zh": "MCP"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-plugin-koine",
+      "title": {
+        "en": "Koine contract gate",
+        "zh": "Koine 契约门禁"
+      },
+      "description": {
+        "en": "Safe legacy API adaptation for DeepSeek Harness: translate vague business demands into non-breaking contract proposals, parse PPTX architecture decks, audit post-meeting sign-offs, and block breaking drift via Koine MCP.",
+        "zh": "面向老系统改造的确定性契约门禁：将模糊业务需求转为零破坏建议方案卡、解析 PPTX 架构图、执行会后签发证据链审计，并通过 Koine MCP 拦截破坏性接口变更。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiBmaWxsPSJub25lIj4KICA8cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSIxNCIgZmlsbD0iIzFFMjQ0OCIvPgogIDxwYXRoIGQ9Ik0zMiAxMkw0OSAxOC41VjMxLjVDNDkgNDIuMiA0MS43IDUwLjMgMzIgNTNDMjIuMyA1MC4zIDE1IDQyLjIgMTUgMzEuNVYxOC41TDMyIDEyWiIgZmlsbD0iIzJGM0I3OCIgc3Ryb2tlPSIjOENBNkZGIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMiAyMEwzNS40IDI4LjZMNDQgMzJMMzUuNCAzNS40TDMyIDQ0TDI4LjYgMzUuNEwyMCAzMkwyOC42IDI4LjZMMzIgMjBaIiBmaWxsPSIjRjI5NEQwIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMyIgZmlsbD0iI0ZGRkZGRiIvPgo8L3N2Zz4K",
+      "author": "Yu-hk",
+      "homepage": "https://github.com/Yu-hk/dsh-plugin-koine#readme",
+      "repository": {
+        "url": "https://github.com/Yu-hk/dsh-plugin-koine"
+      },
+      "metadata": {
+        "category": "engineering",
+        "labels": [
+          "contract-gate",
+          "legacy-api",
+          "mcp"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1798529548,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Yu-hk/dsh-plugin-koine",
+            "commit": "332b131d00baba03fde9e699b3c31ae786acafee"
+          },
+          "engines": {
+            "dsh": ">=0.4.0-0"
+          }
+        }
+      ]
+    }
+  ]
+}
