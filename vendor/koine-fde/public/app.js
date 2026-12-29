@@ -3460,6 +3460,11 @@ async function openSession(sessionId) {
   sse.addEventListener('snapshot', evt => {
     if (sse === state.eventSource) applySnapshot(JSON.parse(evt.data))
   })
+  sse.addEventListener('meeting_bridge_ended', evt => {
+    if (sse !== state.eventSource) return
+    const info = JSON.parse(evt.data)
+    showMeetingEndedRadar(info)
+  })
   return true
 }
 
@@ -3589,7 +3594,7 @@ function syncImportStatus() {
   el('import-label').textContent = busy ? '导入中…' : '导入'
 }
 
-/** 直接读取会议软件导出的转写稿。读取期间切换会议也始终写回原会议。 */
+/** 读取多平台会议字幕 / 智能纪要（Zoom/Teams .vtt、腾讯会议/飞书妙记/钉钉闪记 .srt/.txt/.json）。 */
 async function importTranscript(evt) {
   const sessionId = state.activeSessionId
   const file = evt.target.files?.[0]
@@ -3598,22 +3603,107 @@ async function importTranscript(evt) {
   state.transcriptImports.add(sessionId)
   syncImportStatus()
   try {
-    if (!/\.txt$/i.test(file.name)) throw new Error('请选择 TXT 格式的会议转写稿。')
+    if (!/\.(?:vtt|srt|txt|json)$/i.test(file.name)) {
+      throw new Error('请选择 .vtt / .srt / .txt / .json 格式的会议字幕或纪要文件。')
+    }
     const limit = 2 * 1024 * 1024
-    if (file.size > limit) throw new Error('转写稿超过 2 MB，请分段导入。')
-    const text = (await file.text()).trim()
-    if (!text) throw new Error('转写稿为空。')
-    if (/[\u0000\ufffd]/.test(text)) throw new Error('请将转写稿保存为 UTF-8 文本。')
-    const body = JSON.stringify({ text })
-    if (new Blob([body]).size > limit) throw new Error('转写内容过长，请分段导入。')
-    const snap = await api(`/api/sessions/${sessionId}/transcript`, { method: 'POST', body })
-    applySnapshot(snap)
-    showToast(`已导入 ${file.name} · ${snap.session.title || '会议记录'}`, 'ok')
+    if (file.size > limit) throw new Error('字幕/纪要超过 2 MB，请分段导入。')
+    const rawText = (await file.text()).trim()
+    if (!rawText) throw new Error('文件内容为空。')
+    if (/[\u0000\ufffd]/.test(rawText)) throw new Error('请将文件保存为 UTF-8 文本编码。')
+    const res = await api(`/api/sessions/${sessionId}/bridge/import-transcript`, {
+      method: 'POST',
+      body: JSON.stringify({ rawText, filename: file.name, format: 'auto', analyze: true }),
+    })
+    if (res.snapshot) applySnapshot(res.snapshot)
+    showToast(`已导入 ${file.name}（${res.importedCount} 条发言 · ${res.speakers?.length ?? 0} 位参会人）`, 'ok')
   } catch (err) {
-    alert(`转写稿导入失败：${err.message}`)
+    alert(`字幕/纪要导入失败：${err.message}`)
   } finally {
     state.transcriptImports.delete(sessionId)
     syncImportStatus()
+  }
+}
+
+let radarDismissedKey = ''
+let radarEndedNotice = null
+
+function updateBridgeSettingsInfo(localSnap = null) {
+  const origin = window.location.origin
+  const sid = state.activeSessionId || '<sessionId>'
+  const evEl = el('bridge-events-url')
+  const whEl = el('bridge-webhook-url')
+  if (evEl) evEl.textContent = `${origin}/api/sessions/${sid}/bridge/events`
+  if (whEl) whEl.textContent = `${origin}/api/meetings/webhook/feishu`
+  const sumEl = el('bridge-radar-summary')
+  if (sumEl && localSnap) {
+    if (localSnap.hasActiveMeeting && localSnap.primaryMeeting) {
+      const names = (localSnap.activeMeetings || []).map(m => `${m.label}${m.windowTitle ? `（${m.windowTitle}）` : ''}`).join('、')
+      const modeTip = localSnap.capture?.nativeAvailable
+        ? '本机 WASAPI 双轨无感收音已就绪'
+        : '可用系统共享音频或 Chrome/Edge 字幕扩展实时同步'
+      sumEl.textContent = `当前检测到运行中会议：${names} · ${modeTip}`
+    } else {
+      const modeTip = localSnap.capture?.nativeAvailable
+        ? '本机 WASAPI 双轨无感收音已就绪'
+        : '未检测到本地语音服务，可使用浏览器系统音或字幕扩展'
+      sumEl.textContent = `当前未检测到活跃会议窗口 · ${modeTip}（支持腾讯会议、飞书、钉钉、企业微信、Zoom、Teams、Google Meet）`
+    }
+  }
+}
+
+function showMeetingEndedRadar(info = {}) {
+  radarEndedNotice = info
+  const bar = el('local-meeting-radar')
+  if (!bar) return
+  bar.classList.add('radar-ended')
+  el('radar-title').textContent = '检测到本机会议已结束'
+  el('radar-desc').textContent = `${info.meetingTitle || info.platform || '外部会议'}已退出，建议停止听会并进入会后 FDE 签发台核对改动。`
+  const btn = el('btn-radar-listen')
+  if (btn) btn.textContent = '进入会后签发台'
+  bar.hidden = false
+}
+
+function renderLocalMeetingRadar(snap) {
+  updateBridgeSettingsInfo(snap)
+  const bar = el('local-meeting-radar')
+  if (!bar) return
+  if (radarEndedNotice) return
+
+  // 正在听会且雷达检测到先前运行的会议进程已关闭 -> 温和提示进入会后签发台
+  if (state.listening && Array.isArray(snap?.transitions?.ended) && snap.transitions.ended.length > 0 && !snap.hasActiveMeeting) {
+    showMeetingEndedRadar({ platform: snap.transitions.ended[0] })
+    return
+  }
+
+  const primary = snap?.primaryMeeting
+  if (!snap?.hasActiveMeeting || !primary) {
+    bar.hidden = true
+    return
+  }
+  const key = `${primary.platform}:${primary.windowTitle || primary.processName}`
+  if (key === radarDismissedKey || state.listening) {
+    bar.hidden = true
+    return
+  }
+  bar.classList.remove('radar-ended')
+  el('radar-title').textContent = `检测到本机正在进行：${primary.label}`
+  const modeText = snap.capture?.nativeAvailable ? '支持 Windows 双轨无感收音' : '将通过系统共享音频监听'
+  el('radar-desc').textContent = `${primary.suggestedTitle || ''} · ${modeText}`
+  const btn = el('btn-radar-listen')
+  if (btn) btn.textContent = '一键监听本机会议'
+  bar.hidden = false
+  bar.dataset.radarKey = key
+  bar.dataset.nativeAvailable = snap.capture?.nativeAvailable ? '1' : '0'
+}
+
+async function refreshLocalMeetingRadar({ force = false } = {}) {
+  try {
+    const snap = await api(`/api/meetings/local${force ? '?force=1' : ''}`)
+    state.localMeetingRadar = snap
+    renderLocalMeetingRadar(snap)
+  } catch {
+    // 静默忽略本机雷达探测偶发超时
   }
 }
 
@@ -4387,9 +4477,52 @@ async function boot() {
     el('modal-onboarding')?.showModal()
   }
   connectSystemEvents()
+  el('btn-bridge-rescan')?.addEventListener('click', () => refreshLocalMeetingRadar({ force: true }))
+  el('btn-radar-dismiss')?.addEventListener('click', () => {
+    const bar = el('local-meeting-radar')
+    if (bar?.dataset.radarKey) radarDismissedKey = bar.dataset.radarKey
+    radarEndedNotice = null
+    if (bar) bar.hidden = true
+  })
+  el('btn-radar-listen')?.addEventListener('click', async () => {
+    const bar = el('local-meeting-radar')
+    if (radarEndedNotice) {
+      radarEndedNotice = null
+      if (bar) bar.hidden = true
+      if (state.listening) stopListening()
+      if (state.activeSessionId) {
+        switchWorkspace('warroom')
+        await concludeActiveMeeting({ switchToSignoff: true })
+      }
+      return
+    }
+    // 优先复用当前会话，若无会话则直接打开新建会议弹窗并预填检测到的会议标题
+    const primary = state.localMeetingRadar?.primaryMeeting
+    if (!state.activeSessionId && state.sessions.length > 0) {
+      await openSession(state.sessions[0].id)
+    }
+    if (!state.activeSessionId) {
+      const form = el('form-session')
+      if (form?.title && primary?.suggestedTitle) form.title.value = primary.suggestedTitle
+      el('modal-session')?.showModal()
+      return
+    }
+    switchWorkspace('warroom')
+    const srcSel = el('asr-source')
+    if (srcSel) {
+      srcSel.value = bar?.dataset.nativeAvailable === '1' ? 'native-dual' : 'display-audio'
+      showSourceHint()
+    }
+    if (bar) bar.hidden = true
+    if (!state.listening) el('btn-listen')?.click()
+  })
   await refreshTelemetry()
+  refreshLocalMeetingRadar().catch(() => {})
   state.telemetryTimer = setInterval(() => {
-    if (document.visibilityState === 'visible') refreshTelemetry()
+    if (document.visibilityState === 'visible') {
+      refreshTelemetry()
+      refreshLocalMeetingRadar().catch(() => {})
+    }
   }, 5000)
 }
 

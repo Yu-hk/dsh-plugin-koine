@@ -30,6 +30,8 @@ import { probeAsrHealth, stripAudioDataUrl } from './asr-engine.mjs'
 import { reloadIntentRouterRemote } from './intent-client.mjs'
 import { localAsr } from './local-asr.mjs'
 import { loadConnectorsConfig, publicConnectorsView, saveConnectorsConfig } from './connectors.mjs'
+import { createLocalMeetingMonitor } from './meeting-monitor.mjs'
+import { BridgeDedupeCache, normalizePlatformWebhook } from './meeting-bridge.mjs'
 import { FdeOrchestrator, AVAILABLE_TARGETS } from './fde-orchestrator.mjs'
 import { resetLlmCircuitBreaker } from './llm-engine.mjs'
 import { KoineMcpClient } from './koine-mcp-client.mjs'
@@ -255,6 +257,8 @@ export async function createApp(overrides = {}) {
   const store = new FdeStore(defaultDbPath(config.dataDir))
   const mcp = new KoineMcpClient({ koineRoot: config.koineRoot })
   const orchestrator = new FdeOrchestrator({ config, store, mcp })
+  const meetingMonitor = createLocalMeetingMonitor(overrides.meetingMonitorOptions)
+  const bridgeDedupe = new BridgeDedupeCache()
   try {
     await orchestrator.init()
   } catch (error) {
@@ -348,6 +352,19 @@ export async function createApp(overrides = {}) {
 
   const server = createServer(async (req, res) => {
     try {
+      // 允许本机回环页面与浏览器会议字幕扩展（chrome-extension:// / moz-extension://）安全访问本地 API
+      const origin = String(req.headers.origin ?? '')
+      if (origin && /^(?:chrome-extension:\/\/|moz-extension:\/\/|https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$)/i.test(origin)) {
+        res.setHeader('access-control-allow-origin', origin)
+        res.setHeader('vary', 'Origin')
+        res.setHeader('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
+        res.setHeader('access-control-allow-headers', 'content-type, authorization, x-koine-bridge')
+      }
+      if ((req.method ?? 'GET').toUpperCase() === 'OPTIONS') {
+        res.writeHead(204)
+        res.end()
+        return
+      }
       const url = new URL(req.url ?? '/', 'http://127.0.0.1')
       const path = url.pathname
       const method = (req.method ?? 'GET').toUpperCase()
@@ -786,6 +803,58 @@ export async function createApp(overrides = {}) {
         return json(res, 200, await orchestrator.getCaptureStatus())
       }
 
+      // 本机活跃会议软件雷达（实时检测腾讯会议 / 飞书 / 钉钉 / 企业微信 / Zoom / Teams / 网页会议）
+      if (method === 'GET' && path === '/api/meetings/local') {
+        const force = url.searchParams.get('force') === '1'
+        const [monitorSnap, captureDevices, captureStatus] = await Promise.all([
+          meetingMonitor.detect({ force }),
+          orchestrator.probeCaptureDevices().catch(() => ({ available: false, loopback_supported: false })),
+          orchestrator.getCaptureStatus().catch(() => ({ running: false })),
+        ])
+        return json(res, 200, {
+          ...monitorSnap,
+          capture: {
+            nativeAvailable: Boolean(captureDevices?.available && captureDevices?.loopback_supported),
+            running: Boolean(captureStatus?.running),
+            sessionId: captureStatus?.session_id || '',
+            devices: captureDevices,
+          },
+        })
+      }
+
+      // 统一 6 平台企业会议 Webhook 接入点（飞书 / 腾讯会议 / 钉钉 / Zoom / Teams / 通用 RTMS）
+      const meetingWebhookMatch = /^\/api\/meetings\/webhook\/([^/]+)$/.exec(path)
+      if (method === 'POST' && meetingWebhookMatch) {
+        const provider = decodeURIComponent(meetingWebhookMatch[1])
+        const body = await readJsonBody(req)
+        const normalized = normalizePlatformWebhook(provider, body)
+        if (normalized.challengeResponse) {
+          return json(res, 200, normalized.challengeResponse)
+        }
+        let targetSessionId = url.searchParams.get('sessionId') || normalized.sessionId || ''
+        if (!targetSessionId) {
+          const all = store.listSessions()
+          const active = all.find(s => (s.meetingStage || 'in_meeting') === 'in_meeting') ?? all[0]
+          targetSessionId = active?.id || ''
+        }
+        if (!targetSessionId || !store.getSession(targetSessionId)) {
+          return json(res, 404, { error: '未找到可接收该会议 Webhook 的会话，请先在工作台创建会议或通过 ?sessionId=... 指定' })
+        }
+        const events = [...normalized.events]
+        if (normalized.action === 'meeting_ended') {
+          events.push({ type: 'meeting_ended', platform: normalized.provider, meetingTitle: normalized.meetingTitle })
+        }
+        const result = await orchestrator.ingestBridgeEvents(targetSessionId, events, { dedupeCache: bridgeDedupe })
+        return json(res, 200, {
+          ok: true,
+          provider: normalized.provider,
+          sessionId: targetSessionId,
+          accepted: result.accepted,
+          deduplicated: result.deduplicated,
+          meetingEndedNotified: result.meetingEndedNotified,
+        })
+      }
+
       if (method === 'GET' && path === '/api/settings/connectors') {
         return json(res, 200, publicConnectorsView(loadConnectorsConfig(config.dataDir)))
       }
@@ -1169,6 +1238,21 @@ export async function createApp(overrides = {}) {
       if (method === 'POST' && captureUttMatch) {
         const body = await readJsonBody(req)
         return json(res, 200, await orchestrator.ingestCaptureUtterance(captureUttMatch[1], body))
+      }
+
+      // 实时会议桥接事件入口（Chrome/Edge 会议字幕扩展 & 本机第三方桥接脚本直推）
+      const bridgeEventsMatch = /^\/api\/sessions\/([^/]+)\/bridge\/events$/.exec(path)
+      if (method === 'POST' && bridgeEventsMatch) {
+        const body = await readJsonBody(req)
+        const events = Array.isArray(body?.events) ? body.events : [body]
+        return json(res, 200, await orchestrator.ingestBridgeEvents(bridgeEventsMatch[1], events, { dedupeCache: bridgeDedupe }))
+      }
+
+      // 多平台会议字幕 / 智能纪要一键导入（Zoom/Teams .vtt、腾讯/飞书妙记/钉钉闪记 .srt/.txt/.json）
+      const bridgeImportMatch = /^\/api\/sessions\/([^/]+)\/bridge\/import-transcript$/.exec(path)
+      if (method === 'POST' && bridgeImportMatch) {
+        const body = await readJsonBody(req)
+        return json(res, 200, await orchestrator.importMeetingTranscript(bridgeImportMatch[1], body))
       }
 
       const rosterMatch = /^\/api\/sessions\/([^/]+)\/connectors\/roster$/.exec(path)

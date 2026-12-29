@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Koine-FDE 会议字幕实时同步桥",
+  "version": "0.1.0",
+  "description": "将 Google Meet、Teams、Zoom、腾讯会议、飞书会议、钉钉会议网页版的实时字幕与发言人真名，安全同步至本地 Koine-FDE 契约门禁工作台。",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "action": {
+    "default_title": "Koine-FDE 会议同步",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*",
+        "https://teams.microsoft.com/*",
+        "https://teams.live.com/*",
+        "https://*.zoom.us/*",
+        "https://meeting.tencent.com/*",
+        "https://vc.feishu.cn/*",
+        "https://meetings.feishu.cn/*",
+        "https://*.larksuite.com/*",
+        "https://meeting.dingtalk.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

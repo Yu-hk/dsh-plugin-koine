@@ -54,6 +54,17 @@
       <main id="ws-dashboard" class="workspace-view active">
         <div class="dashboard-scroll">
           <div class="dashboard-content">
+            <div id="local-meeting-radar" class="meeting-radar-bar" hidden role="status" aria-live="polite">
+              <div class="radar-left">
+                <span class="radar-pulse" aria-hidden="true"></span>
+                <strong id="radar-title">检测到本机正在进行会议</strong>
+                <span id="radar-desc" class="muted"></span>
+              </div>
+              <div class="radar-actions">
+                <button type="button" id="btn-radar-listen" class="btn btn-xs btn-primary">一键监听</button>
+                <button type="button" id="btn-radar-dismiss" class="btn btn-xs btn-ghost" title="暂时收起">忽略</button>
+              </div>
+            </div>
             <section class="dash-hero dash-hero-compact">
               <div class="hero-content">
                 <h1>开会聊需求，散会出代码</h1>
@@ -155,8 +166,8 @@
                   <div class="drop-menu">
                     <button type="button" id="lbl-upload" class="btn btn-ghost"><i data-icon="audio"></i>上传录音</button>
                     <input id="audio-upload" type="file" accept="audio/*,.webm,.wav,.mp3,.m4a,.ogg" hidden disabled />
-                    <button type="button" id="btn-transcript" class="btn btn-ghost" title="导入会议软件导出的 UTF-8 文本，每行一条发言"><i data-icon="file"></i>转写稿 TXT</button>
-                    <input id="transcript-upload" type="file" accept=".txt,text/plain" hidden />
+                    <button type="button" id="btn-transcript" class="btn btn-ghost" title="支持 Zoom/Teams .vtt、腾讯会议/飞书妙记/钉钉闪记 .srt/.txt/.json"><i data-icon="file"></i>字幕 / 妙记 (.vtt/.srt/.txt)</button>
+                    <input id="transcript-upload" type="file" accept=".vtt,.srt,.txt,.json,text/plain,text/vtt,application/json" hidden />
                   </div>
                 </details>
               </div>
@@ -508,6 +519,29 @@
         </form>
 
         <div class="settings-pane" data-settings-pane="integrations">
+          <div class="bridge-info-card">
+            <div class="bridge-info-head">
+              <div>
+                <strong>本机会议软件监听与接入桥（Meeting Bridge）</strong>
+                <p id="bridge-radar-summary" class="modal-hint">正在检测本机运行中的会议软件（支持腾讯会议、飞书、钉钉、企业微信、Zoom、Teams、Google Meet）…</p>
+              </div>
+              <button type="button" id="btn-bridge-rescan" class="btn btn-small btn-secondary">重新检测</button>
+            </div>
+            <div class="bridge-endpoints">
+              <div class="bridge-ep-row">
+                <span>Chrome / Edge 字幕扩展接入地址</span>
+                <code id="bridge-events-url">http://127.0.0.1:4173/api/sessions/&lt;sessionId&gt;/bridge/events</code>
+              </div>
+              <div class="bridge-ep-row">
+                <span>企业会议 Webhook（feishu / tencent / dingtalk / zoom / teams）</span>
+                <code id="bridge-webhook-url">http://127.0.0.1:4173/api/meetings/webhook/feishu</code>
+              </div>
+              <div class="bridge-ep-row">
+                <span>浏览器字幕同步扩展目录（Edge/Chrome 开发者模式加载）</span>
+                <code>browser-extension/</code>
+              </div>
+            </div>
+          </div>
           <div class="settings-grid">
             <form id="form-webhook" class="settings-col" aria-labelledby="notify-heading">
               <h3 id="notify-heading">群机器人通知</h3>

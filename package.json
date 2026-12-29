@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-koine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Koine Contract Gate for DeepSeek Harness (DSH): non-breaking legacy API adaptation, vague-demand suggestion cards, PPTX architecture parsing, post-meeting sign-off audit, and local meeting workbench.",
   "author": "Yu-hk",
   "homepage": "https://github.com/Yu-hk/dsh-plugin-koine#readme",

@@ -65,6 +65,7 @@ dsh plugin --profile web add ./dist/dsh-plugin-koine
 | `koine_fde_check_breaking_drift` | 对老系统（FastAPI / Spring Boot / Flask / OpenAPI）校验候选 `ChangeOps` 是否触发破坏性红牌（不动源码） |
 | `koine_fde_signoff_audit` | 会后 FDE 签发遗漏约束审计（脱敏/超时/对账）+ PPT 范围核对 + 逐项原话证据链绑定 |
 | `koine_fde_workbench` | 按需 `start` / `status` / `stop` 完整的 Koine-FDE 极简本地 Web 会议工作台 |
+| `koine_fde_meeting_bridge` | 探测本机活跃会议软件（腾讯会议/飞书/钉钉/企业微信/Zoom/Teams/Google Meet），或导入 `.vtt`/`.srt`/飞书妙记/腾讯会议纪要并输出建议方案卡与遗漏审计 |
 
 ---
 

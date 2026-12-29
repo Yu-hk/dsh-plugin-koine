@@ -41,6 +41,11 @@ import { extractNomination, extractSelfIntroduction, isAnonymousSpeakerName } fr
 import { describeProposedOp } from './suggestion-engine.mjs'
 import { buildApprovalEvidence } from './approval-evidence.mjs'
 import {
+  BridgeDedupeCache,
+  normalizeBridgeEvent,
+  parseMeetingTranscript,
+} from './meeting-bridge.mjs'
+import {
   ANNOTATION_TAGS,
   analyzeAnnotationSnapshot,
   buildDeckPromptContext,
@@ -2335,6 +2340,159 @@ export class FdeOrchestrator {
     const snapshot = this.store.getSessionSnapshot(sessionId)
     this.broadcast(sessionId, 'snapshot', snapshot)
     return { meetingTitle: parsed.meetingTitle, importedCount: imported.length, imported, snapshot }
+  }
+
+  /**
+   * 会议桥接器实时事件接入：接收来自 Chrome/Edge 会议字幕扩展、本机监听桥或企业 Webhook 的标准化事件。
+   * 支持字幕发言（utterance）、会议聊天（chat_message）、参会人入会（participant_join）、
+   * 共享屏幕截图（slide_snapshot）与散会通知（meeting_ended），内置滑动窗口去重。
+   */
+  async ingestBridgeEvents(sessionId, rawEvents = [], { dedupeCache = null } = {}) {
+    const session = this.store.getSession(sessionId)
+    if (!session) throw new Error(`会话不存在: ${sessionId}`)
+    const list = Array.isArray(rawEvents) ? rawEvents : [rawEvents]
+    const cache = dedupeCache ?? (this._bridgeDedupe ??= new BridgeDedupeCache())
+    let accepted = 0
+    let deduplicated = 0
+    let meetingEndedNotified = false
+
+    for (const raw of list) {
+      const ev = normalizeBridgeEvent(raw)
+      if (ev.type === 'meeting_ended') {
+        meetingEndedNotified = true
+        this.broadcast(sessionId, 'meeting_bridge_ended', {
+          platform: ev.platform,
+          meetingTitle: ev.meetingTitle || session.title,
+          timestamp: ev.timestamp,
+        })
+        accepted++
+        continue
+      }
+
+      if (ev.type === 'participant_join') {
+        if (ev.speaker && ev.speaker !== '参会人') {
+          const existing = this.store.listSpeakers(sessionId)
+          if (!existing.some(s => s.displayName === ev.speaker)) {
+            const key = `Bridge-${existing.length + 1}`
+            this.store.upsertSpeaker(sessionId, { speakerKey: key, displayName: ev.speaker, role: ev.role })
+          }
+        }
+        accepted++
+        continue
+      }
+
+      if (ev.type === 'slide_snapshot' && ev.imageBase64) {
+        if (cache.isDuplicate(sessionId, ev.dedupeKey)) {
+          deduplicated++
+          continue
+        }
+        await this.addAnnotation(sessionId, {
+          slideNumber: ev.slideNumber || session.activeSlideNumber || 1,
+          tag: 'emphasis',
+          note: ev.text || `来自 ${ev.platform} 的共享画面标注`,
+          author: ev.speaker,
+          source: 'bridge',
+          imageBase64: ev.imageBase64,
+        })
+        accepted++
+        continue
+      }
+
+      if (!ev.text || ev.text.length < 2) continue
+      if (cache.isDuplicate(sessionId, ev.dedupeKey)) {
+        deduplicated++
+        continue
+      }
+
+      this.broadcast(sessionId, 'transcript_live', {
+        source: ev.type === 'chat_message' ? 'chat' : 'bridge',
+        platform: ev.platform,
+        speaker: ev.speaker,
+        role: ev.role,
+        text: ev.text,
+        audioOffsetMs: ev.audioOffsetMs,
+      })
+
+      await this.#postMessage(sessionId, {
+        speaker: ev.speaker,
+        role: ev.role,
+        content: ev.text,
+        kind: ev.type === 'chat_message' ? 'chat' : 'transcript',
+        meta: {
+          bridgePlatform: ev.platform,
+          bridgeType: ev.type,
+          ...(ev.audioOffsetMs !== undefined ? { audioOffsetMs: ev.audioOffsetMs } : {}),
+        },
+      })
+      accepted++
+    }
+
+    const snapshot = this.store.getSessionSnapshot(sessionId)
+    return { ok: true, accepted, deduplicated, meetingEndedNotified, snapshot }
+  }
+
+  /**
+   * 导入多平台会议字幕 / 智能纪要（Zoom/Teams .vtt、腾讯会议/飞书妙记/钉钉闪记 .srt/.txt/.json）。
+   * 自动登记参会人花名册、逐条写入讨论流并按需触发 FDE 建议方案卡与契约分析。
+   */
+  async importMeetingTranscript(sessionId, { rawText = '', format = 'auto', filename = '', platformHint = '', analyze = true } = {}) {
+    const session = this.store.getSession(sessionId)
+    if (!session) throw new Error(`会话不存在: ${sessionId}`)
+    const parsed = parseMeetingTranscript(rawText, { format, filename, platformHint })
+    if (parsed.utterances.length === 0) {
+      throw new Error('未解析出有效会议发言，请确认文件为 .vtt / .srt / 飞书妙记 / 腾讯会议 / 钉钉闪记或标准 JSON 格式')
+    }
+
+    // 1. 自动同步参会人至花名册
+    const existing = this.store.listSpeakers(sessionId)
+    const existingNames = new Set(existing.map(s => s.displayName))
+    let seq = existing.length
+    for (const sp of parsed.speakers) {
+      if (existingNames.has(sp.displayName)) continue
+      seq++
+      this.store.upsertSpeaker(sessionId, {
+        speakerKey: `Import-${seq}`,
+        displayName: sp.displayName,
+        role: sp.role,
+      })
+      existingNames.add(sp.displayName)
+    }
+
+    // 2. 逐条写入讨论流；大批量导入时对纯寒暄短句跳过重复模型调用，关键句和末句触发完整分析
+    const signalRe = /(?:加|新增|改|删除|不要|脱敏|超时|优先|急单|取消|退款|字段|接口|兼容|别搞崩|老\s*app|一期|二期|导出|权限|对账|限流|报错|卡顿|太慢)/i
+    const total = parsed.utterances.length
+    let analyzedCount = 0
+    for (let i = 0; i < total; i++) {
+      const u = parsed.utterances[i]
+      const shouldAnalyze = analyze && (total <= 12 || signalRe.test(u.text) || i === total - 1)
+      if (shouldAnalyze) analyzedCount++
+      await this.#postMessage(sessionId, {
+        speaker: u.speaker,
+        role: u.role,
+        content: u.text,
+        kind: 'transcript',
+        skipAnalysis: !shouldAnalyze,
+        meta: {
+          bridgePlatform: parsed.platform,
+          bridgeType: 'imported_transcript',
+          importFormat: parsed.format,
+          ...(u.startMs !== undefined ? { audioOffsetMs: u.startMs } : {}),
+          ...(u.endMs !== undefined ? { audioEndMs: u.endMs } : {}),
+        },
+      })
+    }
+
+    const snapshot = this.store.getSessionSnapshot(sessionId)
+    this.broadcast(sessionId, 'snapshot', snapshot)
+    return {
+      ok: true,
+      format: parsed.format,
+      platform: parsed.platform,
+      importedCount: total,
+      analyzedCount,
+      speakers: parsed.speakers,
+      snapshot,
+    }
   }
 
   /** 下游生态连接器：将当前会话摘要、红牌门禁状态与架构图推送至飞书/企微/钉钉/通用 Webhook。 */
