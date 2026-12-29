@@ -1,0 +1,11 @@
+# DeepSeek Harness (DSH) 官方规范 Bundle Patch
+# 挂载 dsh-plugin-koine Cordis 插件，注册 5 项老系统改造契约门禁与会议交付工具及可逆本地工作台
+# （如需在独立 MCP 槽位暴露底层 bridge_* 工具，可额外挂载 @deepseek-ai/dsh-mcp-client 并指向 koine-mcp-bridge）
+
+- insert:
+    - id: koine
+      name: 'dsh-plugin-koine'
+      config:
+        workbenchPort: 4173
+        autoStartWorkbench: false
+        enforcePostMeetingSignoff: true

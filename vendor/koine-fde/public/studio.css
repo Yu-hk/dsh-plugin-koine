@@ -1,0 +1,211 @@
+/* 架构图随实际工作区宽度调整布局，侧边栏收起时也可利用新增空间。 */
+.studio-shell {
+  container: studio / inline-size;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px 22px;
+  color: var(--text);
+}
+.studio-shell [hidden] { display: none; }
+.studio-shell .studio-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 12px;
+  background: #fff;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+.studio-empty-icon { display: grid; place-items: center; width: 64px; height: 64px; background: var(--accent-soft); border-radius: 18px; color: var(--accent); }
+.studio-empty h3 { margin: 4px 0 0; font-size: 18px; color: var(--text); }
+.studio-empty p { margin: 0 0 10px; color: var(--muted); }
+.studio-toolbar, .studio-actions, .diag-views, .diag-searchbox, .studio-tools, .studio-tools > div, .diag-drawer-tools, .diag-node-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio-toolbar { flex: none; justify-content: space-between; flex-wrap: wrap; }
+.studio-shell button:not(.btn, .btn-jump-audio), .diag-export-list a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.studio-shell :is(button, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.studio-shell button:not(.btn, .btn-jump-audio):hover, .diag-export-list a:hover { background: var(--panel-alt); color: var(--accent); }
+.studio-shell svg:not(.archify-svg) { flex-shrink: 0; }
+.diag-views {
+  padding: 3px;
+  gap: 2px;
+  border-radius: 11px;
+  background: #ebedf4;
+  font-size: 13px;
+  font-weight: 500;
+  color: #555d73;
+}
+.studio-shell .diag-views button.diag-view-btn { white-space: nowrap; padding: 7px 15px; }
+.studio-shell .diag-views button[aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 600;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(24 26 52 / 10%);
+}
+.studio-actions { min-width: 0; }
+.studio-actions .btn { min-height: 34px; }
+.diag-searchbox {
+  width: clamp(165px, 20cqw, 260px);
+  min-width: 0;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  height: 34px;
+  padding: 0 10px;
+}
+.diag-searchbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.diag-searchbox input { flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--text); padding: 0; border: 0; background: none; outline: none; }
+.diag-searchbox small { white-space: nowrap; font-size: 11px; }
+.diag-export { position: relative; }
+.diag-export summary { list-style: none; cursor: pointer; }
+.diag-export summary::-webkit-details-marker { display: none; }
+.diag-export-list {
+  z-index: 5;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  display: grid;
+  width: 166px;
+  padding: 5px;
+  color: var(--text);
+  font-size: 13px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 28px rgb(24 26 52 / 12%);
+}
+.studio-shell .diag-export-list :is(button, a) { padding: 9px 12px; justify-content: flex-start; gap: 9px; }
+
+.studio-body {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 28cqw, 390px);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.studio-body.drawer-closed { grid-template-columns: minmax(0, 1fr); }
+.studio-board, .studio-drawer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+.diagram-canvas-wrap {
+  position: relative;
+  overflow: clip;
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  background: radial-gradient(#dfe2ec 0.8px, transparent 1px) 0 0 / 18px 18px, #fbfcff;
+}
+.diagram-canvas-wrap.dark { background: radial-gradient(#26334b 0.8px, transparent 1px) 0 0 / 18px 18px, #0b1120; }
+.diagram-canvas-wrap:active { cursor: grabbing; }
+.diagram-stage { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 0 0; }
+.diagram-stage .archify-svg { display: block; max-width: none; }
+.diagram-stage .archify-svg > rect { fill: transparent; }
+.diagram-stage.searching .archify-node.search-muted, .diagram-stage:not(.searching) .dimmed { opacity: 0.16; }
+.diagram-stage .archify-node:is(.selected, :focus-visible, :hover) > rect[rx="10"] { stroke: var(--accent); stroke-width: 3; }
+.dark .archify-node:is(.selected, :focus-visible, :hover) > rect[rx="10"] { stroke: #aaa9ff; }
+.diagram-stage.no-motion .trace-dot { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .diagram-stage:not(.no-motion) .pulse-ring { animation: studioPulse 2s ease-in-out infinite alternate; }
+  @keyframes studioPulse { from { opacity: 0.22; } to { opacity: 0.92; } }
+}
+.studio-tools {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding: 8px 12px;
+  color: #545c72;
+  font-size: 12px;
+}
+.studio-tools > div { gap: 2px; }
+.studio-shell .studio-tools button { min-height: 30px; padding: 6px 8px; white-space: nowrap; }
+#diag-fit span { min-width: 33px; font-variant-numeric: tabular-nums; }
+.studio-shell .studio-tools button[aria-pressed="true"], .studio-shell .diag-drawer-tools button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.diag-drawer-tools { justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+#diag-inspector {
+  flex: 1;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.diag-node-meta { font-size: 12px; margin-bottom: 9px; }
+.studio-shell .diag-node-meta button.diag-clear { padding: 4px; margin-left: auto; color: var(--muted); }
+#diag-inspector h3 { font-size: 16px; line-height: 1.45; margin: 0; }
+#diag-inspector h4 { display: flex; gap: 8px; margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; }
+#diag-inspector p { margin: 6px 0; white-space: pre-wrap; }
+#diag-inspector ul { margin: 0; padding-left: 17px; color: #51596f; }
+#diag-inspector li + li { margin-top: 5px; }
+#diag-inspector li::marker { color: #a2a0ed; }
+#diag-inspector .diag-node-link { width: 100%; text-align: left; justify-content: space-between; padding: 8px; }
+.diag-node-link svg { color: var(--muted); }
+.diag-meeting-item { border-radius: 9px; background: var(--panel-alt); padding: 11px 12px; margin-top: 9px; }
+.diag-meeting-item > div:not(.msg-body) { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.diag-meeting-item > .msg-body { margin: 6px 0; }
+.diag-meeting-item time, .diag-meeting-item small { font-size: 11px; color: var(--muted); }
+.diag-meeting-item time { margin-left: auto; }
+.diag-meeting-item small { margin-right: auto; }
+.studio-audio-dock { padding: 10px 14px; border-top: 1px solid var(--border); }
+#studio-audio-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; font-size: 12px; }
+#studio-audio { display: block; width: 100%; min-width: 0; height: 36px; }
+
+@container studio (max-width: 810px) {
+  .studio-toolbar { gap: 10px; }
+  .studio-actions { flex: 1 0 100%; }
+  .diag-searchbox { flex: 1; }
+  .studio-body:not(.drawer-closed) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(320px, 1.5fr) minmax(245px, 1fr);
+    overflow-y: auto;
+  }
+  .diag-drawer-tools { padding: 8px 12px; }
+  #diag-inspector { padding: 12px 16px; }
+}
+@container studio (max-width: 470px) {
+  .diag-views { width: 100%; }
+  .studio-shell .diag-views button.diag-view-btn { flex: 1; padding-inline: 6px; }
+  .studio-actions, .studio-tools { gap: 4px; }
+  .studio-tools { padding-inline: 6px; }
+  .studio-shell .studio-tools button { padding-inline: 5px; }
+  .diag-searchbox input { font-size: 12px; }
+  .diag-searchbox small, #studio-back-warroom svg, .diag-export summary svg:last-child { display: none; }
+}

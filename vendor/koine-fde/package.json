@@ -1,0 +1,30 @@
+{
+  "name": "@local/koine-fde",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Koine-FDE (Agora): Forward Deployed Engineer workbench that keeps an AI agent embedded in live business discussions and adapts legacy systems via Koine MCP contracts.",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "desktop": "node desktop/launch-desktop.mjs",
+    "desktop:build": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File desktop/build.ps1",
+    "test": "node --test test/*.test.mjs && node test/e2e.mjs",
+    "test:delivery": "node meeting-lab/check-delivery.mjs",
+    "sim:fde": "node meeting-lab/simulate-real-fde.mjs",
+    "eval": "node eval/run-eval.mjs",
+    "eval:compare": "node eval/run-eval.mjs --compare",
+    "eval:baseline": "node eval/run-eval.mjs --save-baseline",
+    "eval:live": "node eval/run-eval.mjs --mode llm --use-sidecar",
+    "release:pack": "node scripts/build-release.mjs",
+    "dsh:test": "node dsh-plugin/test/plugin.test.mjs",
+    "dsh:pack": "node scripts/build-dsh-plugin.mjs",
+    "demo:video": "node scripts/make-demo-video.mjs",
+    "demo:meeting-video": "node scripts/make-meeting-demo-video.mjs",
+    "demo:vague-video": "node scripts/make-vague-fde-video.mjs",
+    "demo:latest-video": "node scripts/make-latest-demo-video.mjs",
+    "demo:45s-hook": "node scripts/make-45s-hook-video.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

@@ -1,0 +1,217 @@
+/* 弹窗保留原生焦点管理和 Escape 关闭。内容过长时只滚动表单主体。 */
+dialog.modal {
+  --dialog-gutter: 24px;
+  --dialog-width: 500px;
+  width: min(var(--dialog-width), calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  color: var(--text);
+  background: #fff;
+  box-shadow: 0 24px 76px #17214230, 0 4px 16px #17214212;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.modal-wide { --dialog-width: 820px; }
+#modal-speakers { --dialog-width: 730px; }
+.modal::backdrop { background: rgb(19 25 52 / 32%); backdrop-filter: blur(3px); }
+.modal-card {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.modal-heading, .modal-actions, .modal-tools, .modal-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.modal-heading {
+  flex: none;
+  gap: 11px;
+  padding: 21px var(--dialog-gutter) 0;
+}
+.modal-heading h2 { margin: 0; font-size: 18px; font-weight: 650; }
+.modal-symbol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 10px;
+}
+.modal-symbol svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.modal .modal-close {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+  flex: none;
+}
+.modal-close::before, .modal-close::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 1.6px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.modal-close::after { transform: rotate(-45deg); }
+.modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+  padding: 18px var(--dialog-gutter) 22px;
+  overflow: auto;
+  scroll-padding-block: 12px;
+}
+.modal-body h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.modal-body p { margin: 0; }
+.modal-intro { line-height: 1.7; color: var(--text-secondary); }
+.modal-hint, .modal-note, .modal-result {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.modal-body .modal-field + .modal-hint { margin-top: -10px; }
+.modal-body .modal-note { padding: 10px 12px; background: var(--panel-alt); border-radius: 8px; }
+.modal-result:empty { display: none; }
+.modal-actions {
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  padding: 15px var(--dialog-gutter);
+}
+.modal-actions .btn { min-height: 36px; padding-inline: 17px; }
+.modal-tools { flex-wrap: wrap; }
+.modal-tools .btn { min-height: 32px; }
+.modal .btn { max-width: 100%; white-space: normal; }
+.modal-field {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  color: var(--text-secondary);
+  font-weight: 550;
+}
+.modal-field small { margin-left: 4px; font-size: 12px; color: var(--muted); font-weight: 400; }
+.modal-field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  font: inherit;
+  font-weight: 400;
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.modal-field textarea { line-height: 1.75; min-height: 96px; resize: vertical; }
+.modal-field :is(input, textarea)::placeholder { color: var(--muted); }
+.modal-field :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.modal :is(button, summary, input[type="checkbox"]):focus-visible,
+.modal .upload-label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.modal-check { color: var(--text-secondary); cursor: pointer; }
+.modal-check input { margin: 0; width: 16px; height: 16px; flex: none; accent-color: var(--accent); cursor: pointer; }
+.modal-extra summary { cursor: pointer; color: var(--accent); width: fit-content; font-weight: 550; }
+.modal-extra > :not(summary) { margin-top: 12px; }
+.settings-grid, .modal .inline-two, .speaker-add-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.settings-grid { gap: 0; }
+.settings-col, .modal-section {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.settings-col:first-child { padding-right: var(--dialog-gutter); }
+.settings-col + .settings-col { padding-left: var(--dialog-gutter); border-left: 1px solid var(--border); }
+.settings-col .modal-field { gap: 4px; }
+.settings-col .modal-field :is(input, select) { min-height: 36px; padding-block: 6px; }
+.settings-col .modal-tools + .modal-hint { margin-top: -6px; }
+.modal-section h3 + .modal-hint { margin-top: -8px; }
+.speaker-add-row { grid-template-columns: 1fr 1.6fr 1fr; }
+.modal .speakers-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: min(34dvh, 320px);
+  overflow: auto;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.modal .speakers-list > p { padding: 16px; }
+.modal .speaker-row {
+  display: grid;
+  grid-template-columns: minmax(60px, 1fr) minmax(120px, 2.2fr) minmax(60px, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+.modal .speaker-row + .speaker-row { border-top: 1px solid var(--border); }
+.modal .speaker-row :is(code, .badge) { justify-self: start; max-width: 100%; white-space: normal; }
+.modal .vp-none, .modal .vp-ok { color: var(--muted); font-size: 12px; }
+.modal .vp-ok { color: #16704d; }
+/* 将原生文件控件保留在 Tab 顺序中，焦点环显示在整个上传按钮上。 */
+.modal .upload-label { position: relative; }
+.modal .upload-label .vp-file-input[hidden] {
+  display: block !important;
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  dialog.modal { --dialog-gutter: 18px; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .settings-col:first-child { padding-right: 0; }
+  .settings-col + .settings-col { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--border); }
+  .modal .speaker-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal .speaker-row > div { grid-column: 1 / -1; }
+  .modal .speaker-row .badge { grid-area: 1 / 2; justify-self: end; }
+}
+@media (max-width: 540px) {
+  .speaker-add-row { grid-template-columns: minmax(0, 1fr); }
+  .modal-heading { padding-top: 16px; }
+  .modal-actions .btn { padding-inline: 12px; }
+}
+@media (max-height: 420px) {
+  .modal-card { max-height: none; }
+  .modal-body, .modal .speakers-list { max-height: none; overflow: visible; }
+}

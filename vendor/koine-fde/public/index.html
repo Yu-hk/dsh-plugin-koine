@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Koine FDE · 会议工作台</title>
+  <link rel="icon" href="/mark.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/review.css" />
+  <link rel="stylesheet" href="/studio.css" />
+  <link rel="stylesheet" href="/dialogs.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell" data-view="dashboard">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand"><img src="/mark.svg" width="34" height="34" alt="" /><span>Koine <b>FDE</b></span></div>
+      <nav class="sidebar-nav" aria-label="主导航">
+        <button type="button" class="nav-item active" data-workspace="dashboard" aria-current="page" title="首页">
+          <i data-icon="home"></i><span>首页</span>
+        </button>
+        <button type="button" class="nav-item" data-workspace="warroom" title="会议室">
+          <i data-icon="mic"></i><span>会议室</span><span id="nav-warroom-badge" class="nav-badge" hidden>听会中</span>
+        </button>
+        <button type="button" class="nav-item" data-workspace="studio" title="架构图">
+          <i data-icon="network"></i><span>架构图</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button id="btn-settings" type="button" class="nav-item" title="模型、语音、集成通知与系统状态">
+          <i data-icon="settings"></i><span>设置</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" id="btn-system" title="查看系统状态、显存与会前巡检" class="sidebar-health-btn">
+          <span id="sidebar-health-dot" class="dot-pill dot-info">检测中</span>
+          <i data-icon="chevron-right"></i>
+        </button>
+      </div>
+    </aside>
+    <button type="button" id="nav-mask" aria-label="关闭导航" tabindex="-1"></button>
+    <div class="main-column">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-navigation" type="button" aria-controls="sidebar" aria-label="切换导航" title="切换导航"><i data-icon="panel"></i></button>
+        <div class="bar-divider"></div>
+        <span id="workspace-title" class="workspace-title">首页</span>
+        <select id="session-select" class="select-input session-select" title="切换会议" aria-label="切换会议"></select>
+        <div class="topbar-actions">
+          <div id="today"></div>
+          <button type="button" class="btn btn-small btn-recording" id="stop-listening" hidden><i data-icon="stop"></i>停止听会</button>
+          <button type="button" class="btn btn-secondary" id="room-new"><i data-icon="plus"></i>新建会议</button>
+          <button type="button" class="btn btn-ghost" id="btn-help" title="使用帮助" aria-label="使用帮助"><i data-icon="help"></i><span>使用帮助</span></button>
+        </div>
+      </header>
+
+      <main id="ws-dashboard" class="workspace-view active">
+        <div class="dashboard-scroll">
+          <div class="dashboard-content">
+            <section class="dash-hero dash-hero-compact">
+              <div class="hero-content">
+                <h1>开会聊需求，散会出代码</h1>
+                <p>会中实时锁兼容草案与现场标注，散会后在 FDE 签发台确认拍板再生成代码。</p>
+                <div class="dash-hero-actions">
+                  <button id="btn-new-session" class="btn btn-primary"><i data-icon="plus"></i>新建会议</button>
+                  <button id="btn-demo" class="btn btn-secondary"><i data-icon="play"></i>体验示例</button>
+                </div>
+              </div>
+              <img src="/meeting.svg" class="hero-art" alt="" />
+            </section>
+            <section id="dash-kpis" class="kpi-grid" aria-label="按会议状态筛选"></section>
+            <section class="meetings" aria-labelledby="meetings-heading">
+              <div class="section-head">
+                <h2 id="meetings-heading">会议记录</h2>
+                <span id="dash-session-count" class="count-tag">0</span>
+                <div class="meeting-tools">
+                  <label class="search-box"><i data-icon="search"></i><input type="search" id="meeting-search" aria-label="搜索会议或项目" placeholder="搜索会议或项目" /></label>
+                  <label class="sort-box"><i data-icon="sort"></i>
+                    <select id="meeting-sort" aria-label="会议排序">
+                      <option value="recent">最近更新</option>
+                      <option value="oldest">最早更新</option>
+                      <option value="name">按名称</option>
+                    </select>
+                    <i data-icon="chevron-down"></i>
+                  </label>
+                </div>
+              </div>
+              <div id="dash-sessions-grid" aria-live="polite"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <main id="ws-warroom" class="workspace-view">
+        <div id="room-empty" class="empty-state">
+          <i data-icon="mic"></i><h2>先选择一场会议</h2>
+          <p>关联本地项目，或用示例体验会议流程。</p>
+          <div class="dash-hero-actions">
+            <button type="button" id="empty-new" class="btn btn-primary">新建会议</button>
+            <button type="button" id="empty-demo" class="btn btn-secondary">体验示例</button>
+          </div>
+        </div>
+        <div id="room-jumps" hidden>
+          <button type="button" id="jump-discussion" class="btn btn-ghost btn-small">会议记录</button>
+          <button type="button" id="jump-analysis" class="btn btn-ghost btn-small">分析与审批</button>
+        </div>
+        <div id="room-stepper" class="room-stepper" hidden aria-label="会议进度">
+          <button type="button" class="step-pill active" data-step="listen"><span>1</span>听会</button>
+          <span class="step-arrow" aria-hidden="true">›</span>
+          <button type="button" class="step-pill" data-step="review" data-jump-tab="ontology"><span>2</span>锁草案</button>
+          <span class="step-arrow" aria-hidden="true">›</span>
+          <button type="button" class="step-pill" data-step="generate" data-jump-tab="approval"><span>3</span>会后签发</button>
+          <span class="step-arrow" aria-hidden="true">›</span>
+          <button type="button" class="step-pill" data-step="retro" data-jump-tab="review"><span>4</span>复盘</button>
+          <span id="room-step-hint" class="step-hint muted"></span>
+          <div class="stepper-right-actions">
+            <button type="button" id="btn-conclude-meeting" class="btn btn-xs btn-primary stepper-phase-btn" title="结束当前会议，自动跑完复盘遗漏审计并解锁 FDE 会后签发台">
+              🏁 结束会议
+            </button>
+            <button type="button" id="btn-reopen-meeting" class="btn btn-xs btn-secondary stepper-phase-btn" hidden title="重新回到会议进行中，继续听会补充草案">
+              ↩ 继续开会
+            </button>
+          </div>
+        </div>
+        <div id="warroom-grid" class="warroom-grid" hidden>
+          <section id="meeting-discussion" class="panel center-panel">
+            <div class="panel-header">
+              <div class="panel-title"><span id="sse-pill" class="sse-dot" title="会议实时连接"></span><h2>会议记录</h2></div>
+              <div class="header-actions">
+                <button id="btn-deck" class="btn btn-small btn-ghost" disabled title="导入 PPT/文档或跟随当前演示页并做现场标注"><i data-icon="layers"></i><span>演示资料</span><em id="badge-deck-slide" class="mini-cnt" hidden></em></button>
+                <details id="room-tools-menu" class="dropdown room-tools-dropdown">
+                  <summary class="btn btn-small btn-ghost" title="参会人、术语库、原系统与会前配置"><i data-icon="more"></i><span>更多</span></summary>
+                  <div class="drop-menu drop-menu-wide">
+                    <button type="button" id="btn-speakers" class="btn btn-ghost" disabled><i data-icon="users"></i><span>参会人</span><em id="badge-speakers-count" class="mini-cnt" hidden></em></button>
+                    <button type="button" id="btn-glossary" class="btn btn-ghost" disabled><i data-icon="file"></i><span>术语库</span><em id="badge-glossary-count" class="mini-cnt" hidden></em></button>
+                    <button type="button" id="btn-expand-baseline" class="btn btn-ghost"><i data-icon="folder"></i><span>原系统接口</span></button>
+                    <div class="drop-sep"></div>
+                    <button type="button" id="btn-pack-import" class="btn btn-ghost"><i data-icon="upload"></i><span>导入客户包</span></button>
+                    <input id="pack-upload" type="file" accept=".json,.koine-pack.json,application/json" hidden />
+                    <button type="button" id="btn-pack-export" class="btn btn-ghost"><i data-icon="file"></i><span>导出客户包</span></button>
+                    <div class="drop-sep"></div>
+                    <button type="button" id="btn-preflight" class="btn btn-ghost"><span id="preflight-dot" class="preflight-dot"></span><span>会前巡检</span></button>
+                    <button type="button" id="btn-room-settings" class="btn btn-ghost"><i data-icon="settings"></i><span>音频与模型设置</span></button>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div id="demo-guide" hidden>
+              <span class="demo-symbol"><i data-icon="play"></i></span><div><strong>示例会议</strong><span id="demo-tip"></span></div>
+              <button id="btn-demo-step" class="btn btn-small btn-primary" disabled>下一步</button>
+            </div>
+            <div class="asr-bar">
+              <div class="asr-controls">
+                <button id="btn-listen" class="btn btn-primary" disabled><i data-icon="mic"></i>开始听会</button>
+                <button type="button" id="btn-asr-summary" class="asr-summary-chip" title="点击前往「设置 → 语音与录音」修改音频来源或录音选项">麦克风 · 自动录音</button>
+                <details id="meeting-import" class="dropdown">
+                  <summary class="btn btn-secondary"><i data-icon="upload"></i><span id="import-label">导入</span><i data-icon="chevron-down"></i></summary>
+                  <div class="drop-menu">
+                    <button type="button" id="lbl-upload" class="btn btn-ghost"><i data-icon="audio"></i>上传录音</button>
+                    <input id="audio-upload" type="file" accept="audio/*,.webm,.wav,.mp3,.m4a,.ogg" hidden disabled />
+                    <button type="button" id="btn-transcript" class="btn btn-ghost" title="导入会议软件导出的 UTF-8 文本，每行一条发言"><i data-icon="file"></i>转写稿 TXT</button>
+                    <input id="transcript-upload" type="file" accept=".txt,text/plain" hidden />
+                  </div>
+                </details>
+              </div>
+              <div id="live-caption" class="live-caption muted" aria-live="polite">
+                <span id="live-dot" class="live-dot"></span>
+                <div class="vu-meter" title="音量"><div id="vu-bar" class="vu-bar"></div></div>
+                <span id="live-text"></span>
+              </div>
+              <div id="chat-filter-bar" class="chat-filter-bar" hidden aria-label="筛选会议记录">
+                <button type="button" class="filter-pill active" data-filter="all">全部</button>
+                <button type="button" class="filter-pill" data-filter="important">改动与风险</button>
+                <button type="button" class="filter-pill" data-filter="pinned">⭐ 重点 <em id="pinned-count-tag" class="mini-cnt" hidden>0</em></button>
+              </div>
+            </div>
+            <div id="deck-strip" class="deck-strip" hidden>
+              <div class="deck-strip-main">
+                <div class="deck-nav-group">
+                  <button type="button" id="btn-deck-prev" class="btn btn-xs btn-ghost" title="上一页">◀</button>
+                  <span id="deck-slide-label" class="deck-slide-label">第 1 / 1 页</span>
+                  <button type="button" id="btn-deck-next" class="btn btn-xs btn-ghost" title="下一页">▶</button>
+                </div>
+                <span id="deck-slide-title" class="deck-slide-title"></span>
+                <div class="deck-ann-btns">
+                  <button type="button" class="btn btn-xs btn-ghost btn-deck-quick-ann" data-tag="focus" title="将本页标为本期重点落地">🔴 重点</button>
+                  <button type="button" class="btn btn-xs btn-ghost btn-deck-quick-ann" data-tag="out_of_scope" title="将本页标为一期划掉（签发台自动豁免）">❌ 划掉</button>
+                  <button type="button" class="btn btn-xs btn-ghost btn-deck-quick-ann" data-tag="downstream" title="标记本页涉及外部上下游系统联动">🔗 联动</button>
+                  <button type="button" id="btn-deck-manage" class="btn btn-xs btn-secondary" title="查看全页目录、系统与标注记录">目录</button>
+                </div>
+              </div>
+              <div id="deck-slide-meta" class="deck-slide-meta"></div>
+            </div>
+            <div id="recording-bar" class="recording-bar" hidden>
+              <div class="recording-bar-top">
+                <span class="recording-label">回放</span>
+                <select id="recording-select" class="select-input recording-select" aria-label="切换录音"></select>
+                <span id="recording-meta" class="muted recording-meta"></span>
+                <a id="btn-rec-download" class="btn btn-small btn-secondary" href="#" download>下载</a>
+                <button id="btn-rec-delete" type="button" class="btn btn-small btn-danger">删除</button>
+              </div>
+              <audio id="review-audio" class="review-audio" controls preload="metadata"></audio>
+            </div>
+            <div class="transcript-view">
+              <div id="chat-feed" class="chat-feed" role="log" aria-label="会议转写与分析" tabindex="0"></div>
+              <button type="button" id="follow-latest" class="btn btn-secondary btn-small" hidden>
+                <i data-icon="chevron-down"></i>回到最新
+              </button>
+            </div>
+            <div id="chat-composer" class="chat-composer">
+              <div id="paste-ann-preview" class="paste-ann-preview" hidden>
+                <img id="paste-ann-img" class="paste-ann-thumb" alt="待发送的屏幕标注截图" />
+                <div class="paste-ann-controls">
+                  <div class="paste-ann-row">
+                    <select id="paste-ann-tag" class="select-input" style="font-size:12px;padding:3px 8px;">
+                      <option value="focus">🔴 重点落地</option>
+                      <option value="out_of_scope">❌ 一期划掉</option>
+                      <option value="downstream">🔗 上下游联动</option>
+                      <option value="note">📝 现场批注</option>
+                    </select>
+                    <input id="paste-ann-note" type="text" class="text-input" placeholder="补充一句话说明（如：王总红圈标出 WMS 暂缓）" style="flex:1;font-size:12px;" />
+                  </div>
+                  <div class="paste-ann-row">
+                    <span id="paste-ann-slide-hint" class="muted" style="font-size:11.5px;"></span>
+                    <div style="margin-left:auto;display:flex;gap:6px;">
+                      <button type="button" id="btn-paste-ann-cancel" class="btn btn-xs btn-ghost">取消</button>
+                      <button type="button" id="btn-paste-ann-send" class="btn btn-xs btn-primary">📸 发送截图标注</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="quick-try-row" class="quick-try-row" hidden>
+                <span class="muted">快速试一句：</span>
+                <button type="button" class="quick-try-chip" data-text="VIP 大客户的急单要排最前面，客服还要能看是谁取消的、为什么取消的，老 App 不能炸。">💡 模糊业务需求</button>
+                <button type="button" class="quick-try-chip" data-text="请问原系统现在一共有哪些订单接口和字段？">🔎 查现有接口</button>
+                <button type="button" class="quick-try-chip" data-text="把 Order.status 从 string 改成 int 吧。">🚨 测试风险拦截</button>
+              </div>
+              <form id="form-quick-msg" class="composer-row">
+                <select id="quick-msg-role" class="select-input composer-role" aria-label="发言角色" title="选择记录的发言人角色">
+                  <option value="fde|我（现场）">现场补充</option>
+                  <option value="business|业务方（口述）">代记业务</option>
+                  <option value="engineer|研发（口述）">代记研发</option>
+                </select>
+                <input id="quick-msg-input" type="text" class="text-input composer-input" placeholder="输入发言或直接 Ctrl+V 贴入会议屏幕截图做标注…" autocomplete="off" />
+                <button id="btn-quick-send" type="submit" class="btn btn-small btn-primary">发送</button>
+              </form>
+            </div>
+          </section>
+          <section id="meeting-review" class="panel right-panel">
+            <div class="tabs" aria-label="会议分析">
+              <button class="tab active" data-tab="ontology" title="自动整理的新需求与待确认问题">需求</button>
+              <button class="tab" data-tab="drift" title="检查改动会不会影响老版本">兼容<span id="risk-count" hidden></span></button>
+              <button class="tab" data-tab="approval" title="会后由 FDE 复核草案与遗漏项，确认后再拍板生成代码">签发</button>
+              <button class="tab" data-tab="plan" title="查看已生成的代码文件与改造清单">文件</button>
+              <button class="tab" data-tab="review" title="散会一键汇总结论、待办与遗漏提醒">复盘</button>
+            </div>
+            <div id="tab-ontology" class="tab-body active"></div>
+            <div id="tab-drift" class="tab-body"></div>
+            <div id="tab-approval" class="tab-body"></div>
+            <div id="tab-plan" class="tab-body"></div>
+            <div id="tab-review" class="tab-body"></div>
+          </section>
+        </div>
+      </main>
+
+      <section id="ws-studio" class="workspace-view">
+        <div id="studio-root" class="studio-shell"></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="left-baseline-panel" class="sheet" aria-labelledby="baseline-heading">
+    <header><h2 id="baseline-heading">项目信息 <span id="framework-badge" class="badge"></span></h2>
+      <button type="button" class="icon-btn" data-close aria-label="关闭"><i data-icon="close"></i></button></header>
+    <div id="baseline-meta" class="meta-box"></div>
+    <div class="panel-subhead">接口 <span id="route-count" class="count-tag">0</span></div>
+    <div id="baseline-routes"></div>
+    <div class="panel-subhead">数据模型 <span id="model-count" class="count-tag">0</span></div>
+    <div id="baseline-models"></div>
+  </dialog>
+
+  <dialog id="modal-help" class="sheet" aria-labelledby="help-heading">
+    <header><h2 id="help-heading">30 秒上手指南</h2>
+      <button type="button" class="icon-btn" data-close aria-label="关闭"><i data-icon="close"></i></button></header>
+    <ol class="steps">
+      <li><strong>关联项目（或先体验示例）</strong><p>点「新建会议」填入本地项目目录，系统自动读出老接口。第一次用可以直接点「体验示例」一步步看效果。</p></li>
+      <li><strong>开始听会（或直接打字试说）</strong><p>点「开始听会」即可实时转写，大家开场做自我介绍会自动认人；如果有很多行业黑话，点右上角「术语库」一键载入即可。</p></li>
+      <li><strong>看右侧「需求」与「兼容」</strong><p>系统会自动记下新需求；如果有人提议删字段、改类型等会弄崩老系统的改动，会立刻在「兼容」里亮红牌提醒。</p></li>
+      <li><strong>散会进「签发」台由 FDE 拍板出代码</strong><p>会中只锁定零破坏草案不改真实代码；点顶部「结束会议 · 进入签发」自动汇总遗漏审计与标星原话，由 FDE 安静核对后再一键生成代码。</p></li>
+    </ol>
+    <div class="sheet-actions"><button class="btn btn-primary" data-close>明白了</button></div>
+  </dialog>
+
+  <!-- 弹窗：新建会议 -->
+  <dialog id="modal-session" class="modal" aria-labelledby="meeting-title" aria-describedby="meeting-hint">
+    <form id="form-session" class="modal-card">
+      <div class="modal-heading">
+        <span class="modal-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v5m-2.5-2.5h5"/></svg>
+        </span>
+        <h2 id="meeting-title">新建会议</h2>
+        <button type="button" class="btn btn-ghost modal-close" aria-label="关闭" data-close></button>
+      </div>
+      <div class="modal-body">
+        <p id="meeting-hint" class="modal-intro">先连接本次讨论的项目。系统会读取现有接口，帮助你评估需求变化的影响。</p>
+        <label class="modal-field">
+          <span>项目目录或服务地址</span>
+          <input name="sourcePath" type="text" required autofocus placeholder="例如 D:\work\orders-api" spellcheck="false" aria-describedby="source-hint" />
+        </label>
+        <p id="source-hint" class="modal-hint">可以粘贴本机项目路径，也可以填写提供 OpenAPI 文档的服务地址。</p>
+        <label class="modal-field">
+          <span>会议名称 <small>选填</small></span>
+          <input name="title" type="text" placeholder="留空时根据项目名称自动填写" />
+        </label>
+        <details class="modal-extra">
+          <summary>手动选择项目类型</summary>
+          <label class="modal-field">
+            <span>本地项目类型</span>
+            <select name="framework">
+              <option value="auto">自动识别（推荐）</option>
+              <option value="openapi">OpenAPI（JSON 或 YAML）</option>
+              <option value="fastapi">FastAPI</option>
+              <option value="flask">Flask</option>
+              <option value="spring">Spring Boot</option>
+              <option value="postman">Postman Collection</option>
+            </select>
+          </label>
+        </details>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close>取消</button>
+        <button type="submit" class="btn btn-primary">进入会议</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 弹窗：参会人 -->
+  <dialog id="modal-speakers" class="modal modal-wide" aria-labelledby="speakers-title">
+    <form id="form-speakers" class="modal-card">
+      <div class="modal-heading">
+        <span class="modal-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1M16 4.3a4 4 0 0 1 0 7.4m2 3.5a4 4 0 0 1 4 3.8v1"/></svg>
+        </span>
+        <h2 id="speakers-title">参会人</h2>
+        <button type="button" class="btn btn-ghost modal-close" aria-label="关闭" data-close></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">点击“开始听会”后，请大家依次介绍姓名和分工，方便系统识别发言人。也可以在发言记录里点击姓名修改。</p>
+        <div id="speakers-list" class="speakers-list"></div>
+        <div class="modal-section">
+          <h3>添加或更新参会人</h3>
+          <p class="modal-hint">填写已有的发言人编号会更新对应的姓名和角色。</p>
+          <div class="speaker-add-row">
+            <label class="modal-field">
+              <span>发言人编号</span>
+              <input name="speakerKey" type="text" required placeholder="Speaker A" spellcheck="false" />
+            </label>
+            <label class="modal-field">
+              <span>显示姓名</span>
+              <input name="displayName" type="text" required placeholder="例如 王敏（产品）" />
+            </label>
+            <label class="modal-field">
+              <span>角色</span>
+              <select name="role">
+                <option value="business">业务方</option>
+                <option value="engineer">研发或架构师</option>
+                <option value="fde">FDE 工程师</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close>关闭</button>
+        <button type="submit" class="btn btn-primary">保存参会人</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 弹窗：统一设置中心（模型与模式 / 语音与录音 / 集成与通知 / 系统与巡检） -->
+  <dialog id="modal-settings" class="modal modal-wide modal-settings-unified" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-heading">
+        <span class="modal-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+        </span>
+        <h2 id="settings-title">设置</h2>
+        <button type="button" class="btn btn-ghost modal-close" aria-label="关闭" data-close></button>
+      </div>
+      <div class="settings-tabs" role="tablist" aria-label="设置分类">
+        <button type="button" class="settings-tab active" data-settings-tab="model" role="tab" aria-selected="true">模型与模式</button>
+        <button type="button" class="settings-tab" data-settings-tab="speech" role="tab" aria-selected="false">语音与录音</button>
+        <button type="button" class="settings-tab" data-settings-tab="integrations" role="tab" aria-selected="false">集成与通知</button>
+        <button type="button" class="settings-tab" data-settings-tab="system" role="tab" aria-selected="false">系统与巡检</button>
+      </div>
+      <div class="modal-body settings-modal-body">
+        <form id="form-settings">
+          <div class="settings-pane active" data-settings-pane="model">
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3 id="analysis-heading">智能分析模型</h3>
+                  <p class="modal-hint">点下方预设一键填入，也可打开向导切换云端极速版 / 本机离线版。</p>
+                </div>
+                <button type="button" id="btn-open-onboarding" class="btn btn-small btn-secondary">⚡ 切换工作模式向导</button>
+              </div>
+              <div class="modal-tools" style="margin-top:10px;">
+                <button id="btn-use-deepseek" type="button" class="btn btn-small btn-secondary" title="云端高性价比推荐，零显卡即可使用">☁️ DeepSeek</button>
+                <button id="btn-use-siliconflow" type="button" class="btn btn-small btn-secondary" title="硅基流动 Qwen 开源模型">☁️ 硅基流动</button>
+                <button id="btn-use-ollama-4b" type="button" class="btn btn-small btn-secondary" title="速度快、显存占用低（推荐日常离线开会）">⚡ 本机 4B</button>
+                <button id="btn-use-ollama-30b" type="button" class="btn btn-small btn-secondary" title="精度更高（需要较多可用内存）">🧠 本机 30B</button>
+                <button id="btn-use-heuristic" type="button" class="btn btn-small btn-ghost" title="零密钥零显存，纯规则快速演示">离线规则</button>
+                <button id="btn-probe-llm" type="button" class="btn btn-small btn-secondary" style="margin-left:auto;">测试连接</button>
+              </div>
+              <span id="llm-probe-result" class="modal-result" role="status"></span>
+              <details class="modal-extra" style="margin-top:8px;">
+                <summary>连接参数（地址 / 模型名 / API Key）</summary>
+                <label class="modal-field">
+                  <span>分析模式</span>
+                  <select name="llmMode">
+                    <option value="auto">自动选择模型或离线规则</option>
+                    <option value="openai">使用本机 Ollama 或兼容接口</option>
+                    <option value="heuristic">仅用离线规则（零显存）</option>
+                  </select>
+                </label>
+                <label class="modal-field">
+                  <span>模型服务地址</span>
+                  <input name="llmBaseUrl" type="url" spellcheck="false" placeholder="http://127.0.0.1:11434/v1" />
+                </label>
+                <label class="modal-field">
+                  <span>模型名称</span>
+                  <input name="llmModel" type="text" spellcheck="false" placeholder="qwen3-4b-local" />
+                </label>
+                <label class="modal-field">
+                  <span>模型密钥 <small>本地 Ollama 填 ollama</small></span>
+                  <input name="llmApiKey" type="password" autocomplete="off" placeholder="ollama" aria-describedby="key-note" />
+                </label>
+              </details>
+            </div>
+            <p id="key-note" class="modal-note">手动填写的密钥仅保存在本机数据目录中，不会上传至第三方。</p>
+            <div class="settings-pane-actions">
+              <button type="submit" class="btn btn-primary">保存模型与语音配置</button>
+            </div>
+          </div>
+
+          <div class="settings-pane" data-settings-pane="speech">
+            <div class="settings-card">
+              <h3 id="recognition-heading">实时听写与录音偏好</h3>
+              <p class="modal-hint">默认开启浏览器或本机离线听写，会议室界面保持简洁，所有音频选项都在此统一管理。</p>
+              <div class="inline-two" style="margin-top:10px;">
+                <label class="modal-field">
+                  <span>音频来源</span>
+                  <select id="asr-source" class="select-input" aria-label="音频来源">
+                    <option value="native-dual">系统声音 + 麦克风</option>
+                    <option value="mic">麦克风</option>
+                    <option value="system">共享标签页音频</option>
+                  </select>
+                </label>
+                <div class="modal-field" style="justify-content:flex-end;">
+                  <label class="modal-check"><input name="asrEnabled" type="checkbox" checked /><span>开启实时听写</span></label>
+                  <label class="modal-check"><input id="chk-save-recording" type="checkbox" checked /><span>自动保存整场会议录音</span></label>
+                </div>
+              </div>
+              <div class="modal-tools" style="margin-top:8px;">
+                <button id="btn-use-local-sidecar" type="button" class="btn btn-small btn-secondary">恢复本机默认语音</button>
+                <button id="btn-probe-asr" type="button" class="btn btn-small btn-secondary">测试语音服务</button>
+              </div>
+              <span id="asr-probe-result" class="modal-result" role="status"></span>
+              <details class="modal-extra" style="margin-top:8px;">
+                <summary>高级语音参数（地址 / 模型 / 分段 / 认人）</summary>
+                <label class="modal-field">
+                  <span>识别方式</span>
+                  <select name="asrProvider">
+                    <option value="auto">自动选择本机服务或浏览器听写</option>
+                    <option value="openai-compatible">使用本机或兼容语音服务</option>
+                    <option value="browser">仅使用浏览器听写</option>
+                  </select>
+                </label>
+                <label class="modal-field">
+                  <span>语音服务地址</span>
+                  <input name="asrBaseUrl" type="url" spellcheck="false" placeholder="http://127.0.0.1:8001/v1" />
+                </label>
+                <label class="modal-field">
+                  <span>语音模型名称</span>
+                  <input name="asrModel" type="text" spellcheck="false" placeholder="funasr-campplus-mossformer2" />
+                </label>
+                <label class="modal-field">
+                  <span>语音密钥 <small>本机服务可留空</small></span>
+                  <input name="asrApiKey" type="password" autocomplete="off" placeholder="本机可留空" aria-describedby="key-note" />
+                </label>
+                <div class="inline-two">
+                  <label class="modal-field">
+                    <span>语言代码</span>
+                    <input name="asrLanguage" type="text" placeholder="zh" />
+                  </label>
+                  <label class="modal-field">
+                    <span>每段时长（秒）</span>
+                    <input name="asrChunkSeconds" type="number" min="2" max="60" />
+                  </label>
+                </div>
+                <label class="modal-check">
+                  <input name="asrDiarize" type="checkbox" checked />
+                  <span>自动区分不同发言人</span>
+                </label>
+              </details>
+            </div>
+            <div class="settings-pane-actions">
+              <button type="submit" class="btn btn-primary">保存模型与语音配置</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="settings-pane" data-settings-pane="integrations">
+          <div class="settings-grid">
+            <form id="form-webhook" class="settings-col" aria-labelledby="notify-heading">
+              <h3 id="notify-heading">群机器人通知</h3>
+              <label class="modal-check">
+                <input name="webhookEnabled" type="checkbox" />
+                <span>启用群机器人通知</span>
+              </label>
+              <label class="modal-field">
+                <span>消息平台</span>
+                <select name="webhookType">
+                  <option value="feishu">飞书</option>
+                  <option value="wecom">企业微信</option>
+                  <option value="dingtalk">钉钉</option>
+                  <option value="generic">通用 Webhook（JSON）</option>
+                </select>
+              </label>
+              <label class="modal-field">
+                <span>Webhook 地址 <small>留空保留原配置</small></span>
+                <input name="webhookUrl" type="password" autocomplete="off" placeholder="粘贴群机器人的 Webhook 地址" />
+              </label>
+              <label class="modal-check">
+                <input name="autoNotifyOnApproval" type="checkbox" checked />
+                <span>签发生成代码后自动推送摘要</span>
+              </label>
+              <div class="modal-tools">
+                <button type="submit" class="btn btn-primary">保存通知设置</button>
+                <button id="btn-webhook-send-now" type="button" class="btn btn-secondary">立即测试发送</button>
+              </div>
+              <span id="webhook-result" class="modal-result" role="status"></span>
+            </form>
+            <form id="form-roster-import" class="settings-col" aria-labelledby="roster-heading">
+              <h3 id="roster-heading">批量导入参会人（.ics / 名单）</h3>
+              <p id="roster-help" class="modal-hint">粘贴名单或 .ics 日历邀请内容，一键同步到当前会议花名册。</p>
+              <label class="modal-field">
+                <span>参会人名单</span>
+                <textarea name="rawText" rows="6" required aria-describedby="roster-help" placeholder="王敏（产品）&#10;李明（后端开发）&#10;赵芳（财务总监）"></textarea>
+              </label>
+              <div class="modal-tools">
+                <button type="submit" class="btn btn-primary">导入到当前会议</button>
+              </div>
+              <span id="roster-import-result" class="modal-result" role="status"></span>
+            </form>
+          </div>
+        </div>
+
+        <div class="settings-pane" data-settings-pane="system">
+          <div class="settings-status-strip">
+            <div class="stack-row"><span>核心引擎</span><span id="mcp-pill" class="dot-pill">连接中</span></div>
+            <div id="llm-pill" class="stack-row"><span>智能分析</span><span class="dot-pill">检测中</span></div>
+            <div id="asr-pill" class="stack-row"><span>实时听写</span><span class="dot-pill">检测中</span></div>
+          </div>
+          <div id="vram-widget" class="vram-widget">
+            <div><strong id="vram-title">显存</strong><span id="vram-text">检测中…</span></div>
+            <div class="vram-track"><div id="vram-fill" class="vram-fill"></div></div>
+            <span id="vram-loaded-tag" class="vram-model-tag" hidden></span>
+            <button id="btn-unload-vram" type="button" class="btn btn-small btn-secondary" hidden>释放显存</button>
+          </div>
+          <div id="dash-telemetry-grid">
+            <section>
+              <strong>推理模型</strong><p id="system-model"></p>
+              <div class="system-actions">
+                <button class="btn btn-small btn-secondary" id="start-ollama" hidden>启动 Ollama</button>
+                <button class="btn btn-small btn-secondary" data-model="qwen3-4b-local">切换到 4B</button>
+                <button class="btn btn-small btn-secondary" data-model="qwen3-30b-a3b-local">切换到 30B</button>
+              </div>
+            </section>
+            <section>
+              <strong>语音识别</strong><p id="system-speech" role="status"></p>
+              <div class="system-actions">
+                <button class="btn btn-small btn-primary" id="start-asr" hidden>启动语音服务</button>
+              </div>
+            </section>
+            <section>
+              <strong>本地资源</strong><p id="system-resources"></p>
+            </section>
+          </div>
+          <div class="settings-card" style="margin-top:12px;">
+            <div class="settings-card-head">
+              <div>
+                <strong>会前起飞巡检</strong>
+                <p id="preflight-summary" class="modal-hint" style="margin-top:2px;">点击右侧刷新可实时检查模型、内存、语音与术语准备度。</p>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span id="dash-telemetry-time" class="muted" style="font-size:11.5px;"></span>
+                <button type="button" id="btn-preflight-recheck" class="btn btn-small btn-secondary">重新巡检</button>
+                <button type="button" id="btn-refresh-telemetry" class="btn btn-small btn-ghost"><i data-icon="refresh"></i>刷新</button>
+              </div>
+            </div>
+            <div id="preflight-list" class="preflight-list" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close>关闭</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-glossary" class="modal modal-wide" aria-labelledby="glossary-modal-title">
+    <form method="dialog" class="modal-card">
+      <div class="modal-heading">
+        <span class="modal-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <h2 id="glossary-modal-title">专业术语库与谐音纠偏</h2>
+        <button type="button" class="btn btn-ghost modal-close" aria-label="关闭" data-close></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">把行业黑话、公司缩写和常见听错词放这里，听写时会自动纠正，也不会被漏记。</p>
+        <div class="glossary-presets-row">
+          <span class="muted">一键载入常见行业：</span>
+          <button type="button" class="btn btn-xs btn-secondary btn-glossary-preset" data-preset="fintech-clearing">🏦 金融支付</button>
+          <button type="button" class="btn btn-xs btn-secondary btn-glossary-preset" data-preset="manufacturing-mes">🏭 工业制造</button>
+          <button type="button" class="btn btn-xs btn-secondary btn-glossary-preset" data-preset="ecommerce-supplychain">📦 电商供应链</button>
+        </div>
+        <div class="glossary-add-box">
+          <label class="modal-field">
+            <span>手动添加（每行一条：<code>标准词 | 听错词1,听错词2 | 一句话解释</code>）</span>
+            <textarea id="glossary-batch-input" rows="2" placeholder="轧差 | 扎差,闸差 | 多笔应收应付按净额清算&#10;Idempotency-Key | 幂等键 | 防止重复扣款的唯一请求头"></textarea>
+          </label>
+          <div class="modal-tools">
+            <button type="button" id="btn-glossary-import" class="btn btn-small btn-primary">添加到本场会议</button>
+          </div>
+          <details class="modal-extra" style="margin-top:8px;">
+            <summary>试一试纠偏效果</summary>
+            <div class="modal-tools" style="margin-top:6px;">
+              <input id="glossary-test-input" type="text" class="glossary-test-input" placeholder="输入一句带听错词的话，例如：把欧德的死大特斯改成整型" />
+              <button type="button" id="btn-glossary-test" class="btn btn-small btn-secondary">试跑</button>
+            </div>
+            <div id="glossary-test-result" class="modal-result" role="status"></div>
+          </details>
+        </div>
+        <div class="glossary-list-head">
+          <strong>当前生效术语（<span id="glossary-count">0</span>）</strong>
+        </div>
+        <div id="glossary-list" class="glossary-list"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close>完成</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 弹窗：演示资料（PPTX/文档）与现场标注管理 -->
+  <dialog id="modal-deck" class="modal modal-wide" aria-labelledby="deck-modal-title">
+    <div class="modal-card">
+      <div class="modal-heading">
+        <span class="modal-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <h2 id="deck-modal-title">演示资料与现场标注</h2>
+        <button type="button" class="btn btn-ghost modal-close" aria-label="关闭" data-close></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">导入会议 PPTX / Markdown 提纲后，自动抽取架构图里的外部上下游系统写入术语库，并在会中跟页、<code>Ctrl+V</code> 贴图标注与会后 FDE 签发台自动做范围与联动核对。</p>
+        <div class="deck-import-grid">
+          <div class="deck-import-box">
+            <strong>上传演示文件（.pptx / .md / .txt）</strong>
+            <p class="muted" style="font-size:12px;margin:4px 0 8px;">纯本地解析 PPTX 架构框图文字、演讲者备注与批注。</p>
+            <label class="btn btn-small btn-primary" style="display:inline-flex;cursor:pointer;">
+              📎 选择文件导入
+              <input id="deck-file-upload" type="file" accept=".pptx,.md,.markdown,.txt" hidden />
+            </label>
+          </div>
+          <form id="form-deck-watch" class="deck-import-box">
+            <strong>绑定本机路径（支持 Ctrl+S 批注实时热监听）</strong>
+            <p class="muted" style="font-size:12px;margin:4px 0 8px;">本机 PowerPoint 放映加批注/墨迹按 Ctrl+S 保存时自动同步进会议流。</p>
+            <div style="display:flex;gap:6px;">
+              <input id="deck-local-path" type="text" class="text-input" placeholder="例如：D:\docs\订单改造方案.pptx" style="flex:1;font-size:12px;" />
+              <button type="submit" class="btn btn-small btn-secondary">绑定监听</button>
+            </div>
+          </form>
+        </div>
+        <div id="deck-modal-overview" class="deck-modal-overview"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close>完成</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 弹窗：会中 2 秒快捷纠词 -->
+  <dialog id="modal-quick-fix" class="modal" aria-labelledby="quick-fix-title">
+    <form id="form-quick-fix" class="modal-card">
+      <div class="modal-heading">
+        <span class="modal-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </span>
+        <h2 id="quick-fix-title">现场快捷纠词</h2>
+        <button type="button" class="btn btn-ghost modal-close" aria-label="关闭" data-close></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">把语音听错的专业词纠正为标准写法，以后听写会自动纠正，也能同步修复本场之前的记录。</p>
+        <div id="quick-fix-context" class="quick-fix-context muted"></div>
+        <div class="inline-two">
+          <label class="modal-field">
+            <span>听错的词</span>
+            <input id="quick-fix-wrong" name="wrongText" type="text" required placeholder="例如：扎差 / 欧德" />
+          </label>
+          <label class="modal-field">
+            <span>正确标准词</span>
+            <input id="quick-fix-std" name="standardTerm" type="text" required placeholder="例如：轧差 / Order" />
+          </label>
+        </div>
+        <label class="modal-field">
+          <span>一句话解释 <small>选填，帮助 AI 更懂含义</small></span>
+          <input id="quick-fix-def" name="definition" type="text" placeholder="例如：多笔应收应付按净额清算" />
+        </label>
+        <label class="modal-check">
+          <input id="quick-fix-retro" name="retroactive" type="checkbox" checked />
+          <span>同时修正本场会议之前已记录的同类听错</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close>取消</button>
+        <button type="submit" class="btn btn-primary">立即纠偏生效</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 弹窗：首次启动 30 秒模式向导（云端极速 / 本机全离线 / 零配置试玩） -->
+  <dialog id="modal-onboarding" class="modal modal-wide modal-onboard" aria-labelledby="onboarding-title">
+    <div class="modal-card">
+      <div class="modal-heading">
+        <span class="modal-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        <h2 id="onboarding-title">欢迎使用 Koine FDE · 选择你的工作模式</h2>
+        <button type="button" class="btn btn-ghost modal-close" aria-label="关闭" data-close></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">只需 10 秒选一个最适合你当前电脑的模式，之后随时可以在「模型与语音」中切换。</p>
+        <div class="onboard-grid">
+          <section class="onboard-card onboard-featured" data-profile="cloud">
+            <div class="onboard-badge">推荐 · 零显卡 1 分钟上手</div>
+            <h3>☁️ 云端极速版</h3>
+            <p class="muted">任意 Windows / macOS 办公本直接跑，无需装 Python 或下载大模型，1 小时会议成本约 ¥0.2。</p>
+            <label class="modal-field">
+              <span>选择云端服务商</span>
+              <select id="ob-cloud-provider">
+                <option value="deepseek">DeepSeek（推荐）</option>
+                <option value="siliconflow">硅基流动（Qwen2.5-32B）</option>
+                <option value="dashscope">阿里通义千问（qwen-plus）</option>
+                <option value="openai">OpenAI（gpt-4o-mini）</option>
+              </select>
+            </label>
+            <label class="modal-field">
+              <span>API Key <small>仅存本机 data 目录</small></span>
+              <input id="ob-cloud-key" type="password" autocomplete="off" placeholder="粘贴 sk-...（可先留空试用）" />
+            </label>
+            <button type="button" id="btn-ob-cloud" class="btn btn-primary" style="width:100%;margin-top:8px;">启用云端极速版</button>
+          </section>
+
+          <section class="onboard-card" data-profile="local">
+            <div class="onboard-badge badge-neutral">高保密现场 · 需独显</div>
+            <h3>💻 本机全离线版</h3>
+            <p class="muted">数据 100% 不出本机。搭配本地 Ollama 与语音 Sidecar，适合涉密客户驻场交付。</p>
+            <label class="modal-field">
+              <span>本机 Ollama 模型</span>
+              <select id="ob-local-model">
+                <option value="qwen3-4b-local">Qwen3-4B（2.5 GB · 推荐）</option>
+                <option value="qwen3-30b-a3b-local">Qwen3-30B（需 32 GB 内存）</option>
+              </select>
+            </label>
+            <p class="modal-hint" style="margin-top:6px;">支持 Windows 双轨无感收音、CAM++ 自动认人与 CPU 零显存意图路由。</p>
+            <button type="button" id="btn-ob-local" class="btn btn-secondary" style="width:100%;margin-top:auto;">启用本机全离线版</button>
+          </section>
+
+          <section class="onboard-card" data-profile="demo">
+            <div class="onboard-badge badge-neutral">零配置 · 立刻体验</div>
+            <h3>🎮 先直接试玩示例</h3>
+            <p class="muted">不需要填任何 Key，也不用装任何本地模型。用内置规则引擎 30 秒走完「听会 → 拦红牌 → 出代码」全流程。</p>
+            <p class="modal-hint" style="margin-top:6px;">体验满意后再填入云端 Key 或连接本机 Ollama。</p>
+            <button type="button" id="btn-ob-demo" class="btn btn-secondary" style="width:100%;margin-top:auto;">立即体验示例会议 →</button>
+          </section>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "name": "dsh-plugin-koine",
+  "version": "0.1.0",
+  "description": "Koine Contract Gate for DeepSeek Harness (DSH): non-breaking legacy API adaptation, vague-demand suggestion cards, PPTX architecture parsing, post-meeting sign-off audit, and local meeting workbench.",
+  "author": "Yu-hk",
+  "homepage": "https://github.com/Yu-hk/dsh-plugin-koine#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yu-hk/dsh-plugin-koine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Yu-hk/dsh-plugin-koine/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "icon": "./icon.svg",
+  "type": "module",
+  "main": "./lib/index.mjs",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.mjs"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "icon.svg",
+    "locale/*.json",
+    "cordis.patch.yml",
+    "lib/**",
+    "vendor/**",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "koine-mcp-bridge": "./lib/koine-mcp-bin.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness-plugin",
+    "deepseek-harness",
+    "cordis",
+    "mcp",
+    "koine",
+    "fde",
+    "openapi",
+    "contract-testing"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-tools": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "dsh": ">=0.4.0-0"
+  },
+  "license": "MIT"
+}

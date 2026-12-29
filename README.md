@@ -1,0 +1,60 @@
+# dsh-plugin-koine (Koine 契约门禁)
+
+**Koine Contract Gate for DeepSeek Harness (`dsh`)** — Non-breaking legacy API adaptation, vague-demand suggestion cards, PPTX architecture parsing, post-meeting sign-off audit, and a local-first meeting workbench.
+
+> 专为 **DeepSeek Harness (`deepseek-ai/deepseek-harness`)** 插件生态打造：基于 Cordis (`apply(ctx)`) 与 `@deepseek-ai/dsh-mcp-client` 双通道接入，零第三方 npm 运行时依赖，内置 Koine 确定性契约门禁引擎。
+
+---
+
+## 安装与启用（Install in DeepSeek Harness）
+
+### 方式一：通过 DSH CLI 一键安装（推荐）
+
+```bash
+# 从 npm 安装（发布到 npm 后）
+dsh plugin --profile web add dsh-plugin-koine
+
+# 从 GitHub 仓库直接安装
+dsh plugin --profile web add github:Yu-hk/dsh-plugin-koine
+
+# 本地目录安装测试
+dsh plugin --profile web add ./dist/dsh-plugin-koine
+```
+
+### 方式二：手动加入 `cordis.patch.yml`
+
+本插件已按 DeepSeek Harness v0.4.0+ 官方规范配置 `package.json`（`dsh.bundle.patch: "./cordis.patch.yml"`、`engines.dsh: ">=0.4.0-0"`、`locale/*.json` 中英展示元信息与 `icon.svg`）：
+1. 默认通过 `cordis.patch.yml`（`- insert:`）挂载 **`dsh-plugin-koine`**（`id: koine`），经 `ctx.tools.register(...)` 注册 5 项实战工具（内置真实 Koine MCP 引擎并在 Cordis `dispose` 生命周期自动回收本地端口与子进程）；
+2. 同时暴露可执行入口 `koine-mcp-bridge`（`./lib/koine-mcp-bin.mjs`），如需在独立 MCP 槽位暴露原始 `mcp__koine__bridge_*` 工具，可额外挂载 `@deepseek-ai/dsh-mcp-client`。
+
+---
+
+## 注册的工具一览
+
+| 工具名 | 作用 |
+| :--- | :--- |
+| `mcp__koine__bridge_*` | Koine 原生 6 大确定性契约工具（`discover` / `extract` / `validate` / `check` / `generate` 等） |
+| `koine_fde_parse_deck` | 零依赖解析 `.pptx` / `.md` 演示文稿，提取架构框图外部系统（WMS/ERP/老 App）、演讲者备注与批注 |
+| `koine_fde_analyze_vague_demand` | 把客户纯大白话模糊需求翻译为零破坏建议方案卡 + 可直接照念的业务选择题话术（严格零抢跑） |
+| `koine_fde_check_breaking_drift` | 对老系统（FastAPI / Spring Boot / Flask / OpenAPI）校验候选 `ChangeOps` 是否触发破坏性红牌（不动源码） |
+| `koine_fde_signoff_audit` | 会后 FDE 签发遗漏约束审计（脱敏/超时/对账）+ PPT 范围核对 + 逐项原话证据链绑定 |
+| `koine_fde_workbench` | 按需 `start` / `status` / `stop` 完整的 Koine-FDE 极简本地 Web 会议工作台 |
+
+---
+
+## 对话示例（在 DeepSeek Harness 中直接说）
+
+- *“解析一下 `D:\docs\订单二期架构.pptx`，把里面的外部上下游系统列出来。”*
+- *“客户刚才说‘VIP 急单要排最前面，客服要查谁取消的，老 App 不能炸’，帮我出一张零破坏建议方案卡和追问话术。”*
+- *“帮我用 Koine 检查一下，如果把 `D:\work\orders-api` 里的 `Order.status` 改成 `int`，会不会触发 breaking 破坏性漂移？”*
+- *“启动 Koine-FDE 本地会议工作台，我要进会议室做 PPT 红圈标注和会后签发。”*
+
+---
+
+## 社区收录清单（GitHub Topics & Awesome List）
+
+发布至 GitHub 后建议添加以下 Topics 以便被 DSH Market 自动收录：
+- `dsh-plugin`
+- `deepseek-harness-plugin`
+- `cordis`
+- `mcp`
