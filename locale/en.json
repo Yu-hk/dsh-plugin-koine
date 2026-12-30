@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Koine contract gate",
-    "description": "Safe legacy API adaptation for DeepSeek Harness: translate vague business demands into non-breaking contract proposals, parse PPTX architecture decks, audit post-meeting sign-offs, and block breaking drift via Koine MCP."
+    "description": "Deterministic contract gate for legacy API adaptation: one-shot vague-demand review, breaking-drift blocking via Koine MCP, PPTX architecture parsing, local meeting radar & transcript bridge, and post-meeting sign-off audit.",
+    "detail": "docs/DETAIL.md"
   }
 }

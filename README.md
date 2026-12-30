@@ -59,6 +59,7 @@ dsh plugin --profile web add ./dist/dsh-plugin-koine
 
 | 工具名 | 作用 |
 | :--- | :--- |
+| `koine_fde_quick_review` | **一键闭环（推荐首试）**：输入客户大白话/会议字幕 + 可选老项目目录与 PPT，一步产出零破坏建议方案卡、Koine MCP 红绿灯验证与会后遗漏约束审计 |
 | `mcp__koine__bridge_*` | Koine 原生 6 大确定性契约工具（`discover` / `extract` / `validate` / `check` / `generate` 等） |
 | `koine_fde_parse_deck` | 零依赖解析 `.pptx` / `.md` 演示文稿，提取架构框图外部系统（WMS/ERP/老 App）、演讲者备注与批注 |
 | `koine_fde_analyze_vague_demand` | 把客户纯大白话模糊需求翻译为零破坏建议方案卡 + 可直接照念的业务选择题话术（严格零抢跑） |
