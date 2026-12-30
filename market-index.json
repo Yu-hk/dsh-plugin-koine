@@ -49,7 +49,7 @@
         "en": "Safe legacy API adaptation for DeepSeek Harness: translate vague business demands into non-breaking contract proposals, parse PPTX architecture decks, audit post-meeting sign-offs, and block breaking drift via Koine MCP.",
         "zh": "面向老系统改造的确定性契约门禁：将模糊业务需求转为零破坏建议方案卡、解析 PPTX 架构图、执行会后签发证据链审计，并通过 Koine MCP 拦截破坏性接口变更。"
       },
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiBmaWxsPSJub25lIj4KICA8cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSIxNCIgZmlsbD0iIzFFMjQ0OCIvPgogIDxwYXRoIGQ9Ik0zMiAxMkw0OSAxOC41VjMxLjVDNDkgNDIuMiA0MS43IDUwLjMgMzIgNTNDMjIuMyA1MC4zIDE1IDQyLjIgMTUgMzEuNVYxOC41TDMyIDEyWiIgZmlsbD0iIzJGM0I3OCIgc3Ryb2tlPSIjOENBNkZGIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMiAyMEwzNS40IDI4LjZMNDQgMzJMMzUuNCAzNS40TDMyIDQ0TDI4LjYgMzUuNEwyMCAzMkwyOC42IDI4LjZMMzIgMjBaIiBmaWxsPSIjRjI5NEQwIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMyIgZmlsbD0iI0ZGRkZGRiIvPgo8L3N2Zz4K",
+      "icon": "https://raw.githubusercontent.com/Yu-hk/dsh-plugin-koine/main/assets/icon-256.png",
       "author": "Yu-hk",
       "homepage": "https://github.com/Yu-hk/dsh-plugin-koine#readme",
       "repository": {
@@ -64,6 +64,18 @@
         ]
       },
       "versions": [
+        {
+          "version": "0.1.2",
+          "publishTimestamp": 1798591084,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Yu-hk/dsh-plugin-koine",
+            "commit": "46ca64266f39dc4c73db979814bd4b28b22b12d3"
+          },
+          "engines": {
+            "dsh": ">=0.4.0-0"
+          }
+        },
         {
           "version": "0.1.1",
           "publishTimestamp": 1798551746,
