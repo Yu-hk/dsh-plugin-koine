@@ -46,8 +46,8 @@
         "zh": "Koine 契约门禁"
       },
       "description": {
-        "en": "Safe legacy API adaptation for DeepSeek Harness: translate vague business demands into non-breaking contract proposals, parse PPTX architecture decks, audit post-meeting sign-offs, and block breaking drift via Koine MCP.",
-        "zh": "面向老系统改造的确定性契约门禁：将模糊业务需求转为零破坏建议方案卡、解析 PPTX 架构图、执行会后签发证据链审计，并通过 Koine MCP 拦截破坏性接口变更。"
+        "en": "Native DeepSeek Harness Web workbench & traffic-light tool cards for legacy API adaptation: breaking-drift blocking, legacy API discovery, gate-checked polyglot adapter codegen, PPTX parsing, local meeting radar, and post-meeting sign-off audit.",
+        "zh": "面向老系统改造的 DeepSeek Harness 原生可视化契约门禁：侧边栏专属工作台、对话内红绿灯卡片、破坏性接口漂移拦截、老项目 API 扫描、多语言适配代码生成与本机会议雷达。"
       },
       "icon": "https://raw.githubusercontent.com/Yu-hk/dsh-plugin-koine/main/assets/icon-256.png",
       "author": "Yu-hk",
@@ -64,6 +64,18 @@
         ]
       },
       "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1798709560,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Yu-hk/dsh-plugin-koine",
+            "commit": "b21dc57ee47f13a380c448f04100dd16dc97169c"
+          },
+          "engines": {
+            "dsh": ">=0.4.0-0"
+          }
+        },
         {
           "version": "0.1.2",
           "publishTimestamp": 1798591084,
