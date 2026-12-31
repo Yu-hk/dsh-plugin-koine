@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Koine contract gate",
-    "description": "Deterministic contract gate for legacy API adaptation: one-shot vague-demand review, breaking-drift blocking via Koine MCP, PPTX architecture parsing, local meeting radar & transcript bridge, and post-meeting sign-off audit.",
+    "description": "Native DeepSeek Harness Web workbench & traffic-light tool cards for legacy API adaptation: breaking-drift blocking, legacy API discovery, gate-checked polyglot adapter codegen, PPTX parsing, and local meeting radar.",
     "detail": "docs/DETAIL.md"
   }
 }

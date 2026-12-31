@@ -55,11 +55,21 @@ dsh plugin --profile web add ./dist/dsh-plugin-koine
 
 ---
 
-## 注册的工具一览
+## v0.2.0 新增：DeepSeek Harness 原生 Web 可视化面板与红绿灯卡片
+
+- **左侧导航栏「Koine 契约门禁」全宽原生面板**：自动跟随 DeepSeek Harness 浅色 / 深色主题与中英语言切换，集成实时本地工作台与会议雷达探针、交互式改造任务合成台、6 大高频场景一键发往新对话以及 9 项工具目录。
+- **对话内专属红绿灯结果卡片（`tool.call.toolview`）**：调用任一 `koine_fde_*` 工具自动渲染红绿灯裁决徽章、破坏性与兼容计数、业务确认选择题、遗漏隐性约束预警与代码生成预览。
+- **2 项全新实用工具**：`koine_fde_discover_apis`（陌生老仓库 API 契约雷达扫描）与 `koine_fde_generate_adapter`（强制红绿灯门禁通过后生成 TypeScript / Python / Go / Java 兼容客户端与契约测试，默认 `dryRun=true` 安全预览）。
+
+---
+
+## 注册的工具一览（全部 9 项）
 
 | 工具名 | 作用 |
 | :--- | :--- |
 | `koine_fde_quick_review` | **一键闭环（推荐首试）**：输入客户大白话/会议字幕 + 可选老项目目录与 PPT，一步产出零破坏建议方案卡、Koine MCP 红绿灯验证与会后遗漏约束审计 |
+| `koine_fde_discover_apis` | **老系统 API 契约扫描**：只读扫描陌生老仓库或在线服务 URL，自动发现接口文档、可信度分级、路由清单与核心数据模型字段 |
+| `koine_fde_generate_adapter` | **多语言兼容适配代码生成**：强制先过红绿灯门禁，再生成 TypeScript / Python / Go / Java 客户端、服务端桩或契约测试（默认 `dryRun=true` 安全预览） |
 | `mcp__koine__bridge_*` | Koine 原生 6 大确定性契约工具（`discover` / `extract` / `validate` / `check` / `generate` 等） |
 | `koine_fde_parse_deck` | 零依赖解析 `.pptx` / `.md` 演示文稿，提取架构框图外部系统（WMS/ERP/老 App）、演讲者备注与批注 |
 | `koine_fde_analyze_vague_demand` | 把客户纯大白话模糊需求翻译为零破坏建议方案卡 + 可直接照念的业务选择题话术（严格零抢跑） |

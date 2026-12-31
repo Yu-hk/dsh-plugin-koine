@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-koine",
-  "version": "0.1.2",
-  "description": "Koine Contract Gate for DeepSeek Harness (DSH): non-breaking legacy API adaptation, vague-demand suggestion cards, PPTX architecture parsing, post-meeting sign-off audit, and local meeting workbench.",
+  "version": "0.2.0",
+  "description": "Koine Contract Gate for DeepSeek Harness (DSH): native Web workbench panel, traffic-light tool cards, non-breaking legacy API gate, polyglot adapter codegen, PPTX parser, meeting radar, and post-meeting sign-off audit.",
   "author": "Yu-hk",
   "homepage": "https://github.com/Yu-hk/dsh-plugin-koine#readme",
   "repository": {
@@ -23,8 +23,10 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.mjs"
     },
+    "./client": "./lib/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
@@ -43,6 +45,17 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-tool",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
     }
   },
   "keywords": [
