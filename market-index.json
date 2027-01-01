@@ -66,11 +66,9 @@
       "versions": [
         {
           "version": "0.3.0",
-          "publishTimestamp": 1798792440,
+          "publishTimestamp": 1798793000,
           "source": {
-            "type": "git",
-            "url": "https://github.com/Yu-hk/dsh-plugin-koine",
-            "commit": "62948e8b1a15e1b0c652e93889d5343eb481b6df"
+            "type": "npm"
           },
           "engines": {
             "dsh": ">=0.4.0-0"
