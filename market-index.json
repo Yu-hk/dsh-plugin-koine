@@ -46,8 +46,8 @@
         "zh": "Koine 契约门禁"
       },
       "description": {
-        "en": "Native DeepSeek Harness Web workbench & traffic-light tool cards for legacy API adaptation: breaking-drift blocking, legacy API discovery, gate-checked polyglot adapter codegen, PPTX parsing, local meeting radar, and post-meeting sign-off audit.",
-        "zh": "面向老系统改造的 DeepSeek Harness 原生可视化契约门禁：侧边栏专属工作台、对话内红绿灯卡片、破坏性接口漂移拦截、老项目 API 扫描、多语言适配代码生成与本机会议雷达。"
+        "en": "Native DeepSeek Harness Web workbench & traffic-light tool cards for daily Git-diff breaking-API protection and legacy adaptation: 10s built-in sandbox demo, PR review Markdown reports, polyglot adapter codegen, PPTX parsing, and local meeting radar.",
+        "zh": "面向日常 Git 提交防炸与老系统改造的 DeepSeek Harness 原生契约门禁：侧边栏专属工作台、10 秒内置沙盒体验、Git 改动破坏性拦截、PR 报告导出、多语言适配代码生成与本机会议雷达。"
       },
       "icon": "https://raw.githubusercontent.com/Yu-hk/dsh-plugin-koine/main/assets/icon-256.png",
       "author": "Yu-hk",
@@ -64,6 +64,18 @@
         ]
       },
       "versions": [
+        {
+          "version": "0.3.0",
+          "publishTimestamp": 1798792440,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Yu-hk/dsh-plugin-koine",
+            "commit": "62948e8b1a15e1b0c652e93889d5343eb481b6df"
+          },
+          "engines": {
+            "dsh": ">=0.4.0-0"
+          }
+        },
         {
           "version": "0.2.0",
           "publishTimestamp": 1798710360,
