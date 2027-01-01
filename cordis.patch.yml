@@ -1,5 +1,5 @@
 # DeepSeek Harness (DSH) 官方规范 Bundle Patch
-# 挂载 dsh-plugin-koine Cordis 插件（Host 9 项契约门禁/生成/会议工具 + Web 原生可视化面板与红绿灯工具卡片）
+# 挂载 dsh-plugin-koine Cordis 插件（Host 12 项 Git 防炸/沙盒/契约门禁/生成/会议工具 + Web 原生可视化面板与红绿灯工具卡片）
 # （如需在独立 MCP 槽位暴露底层 bridge_* 工具，可额外挂载 @deepseek-ai/dsh-mcp-client 并指向 koine-mcp-bridge）
 
 - insert:

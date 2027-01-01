@@ -2,32 +2,38 @@
 
 ## Why install Koine Contract Gate?
 
-Adapting legacy production APIs (FastAPI / Spring Boot / Flask / OpenAPI) carries two classic failure modes:
-1. **Clients speak plain business pain points**, not field names—jumping straight into code edits breaks old mobile apps and downstream consumers.
-2. **Implicit constraints get lost after the call** (PII masking, timeout rules, WMS/ERP sync), causing painful production rework.
+Editing legacy production APIs (FastAPI / Spring Boot / Flask / OpenAPI) with AI agents carries three daily risks:
+1. **Unintentional breaking changes before commit**: a quick refactor changes a field type or drops a route and breaks old mobile apps.
+2. **Colloquial client demands & lost NFRs**: jumping straight into code drops masking, timeout, and downstream system constraints.
+3. **High cold-start friction**: new users want to see red/green contract gating in action immediately without preparing sample repos.
 
-**Koine Contract Gate v0.2.0** ships a **native DeepSeek Harness Web sidebar workbench + dedicated traffic-light tool cards**, backed by 9 zero-dependency tools and the bundled deterministic **Koine MCP** engine:
+**Koine Contract Gate v0.3.0** upgrades the native DeepSeek Harness Web workbench into a **daily Git-diff guardrail + 10s built-in sandbox + 12-tool deterministic contract suite**:
 
-### Native Web UI Surfaces
-- **Sidebar entry ("Koine Gate")**: opens a full-width native panel (automatically following light/dark host themes) with local workbench & meeting radar probing, an interactive task composer, 6 quick-launch workflows, and a filterable tool directory.
-- **Traffic-light tool cards**: every `koine_fde_*` tool call renders green/red gate badges, breaking/additive counters, business confirmation choices, missed NFR warnings, and code previews right inside the conversation.
+### What's New in v0.3.0
+- **🛡️ `koine_fde_check_git_diff`**: read-only comparison between Git baseline (`HEAD` / `main`) and your working tree using bundled Koine MCP—catches breaking API changes before commit and outputs a ready-to-paste PR Review Markdown report.
+- **🧪 `koine_fde_sandbox_demo`**: zero-setup 10-second live demo running real Koine MCP on an ephemeral FastAPI service + PPTX deck (red-gate block → green-gate pass → TypeScript client preview, auto-cleaned).
+- **📋 `koine_fde_audit_history`**: local persistent audit ledger tracking cumulative red/green checks and exporting PR Review reports.
+- **Native Web Sidebar + 12 Dedicated Traffic-Light Tool Cards**: seamlessly follows host light/dark themes and `zh`/`en` locales.
 
-### All 9 End-to-End Tools
+### All 12 End-to-End Tools
 
 | Tool | What it does |
 | :--- | :--- |
-| `koine_fde_quick_review` | **All-in-one workflow (start here)**: feed plain business demand / transcript + optional legacy repo & PPTX to get additive-safe suggestions, live Koine MCP drift check, and missed-constraint audit |
-| `koine_fde_discover_apis` | **Legacy API discovery**: read-only scan of a legacy repo or live URL returning ranked API docs, routes, and core model schemas |
-| `koine_fde_check_breaking_drift` | **Red/green drift gate**: runs bundled Koine MCP `bridge_validate` + `bridge_check` to block breaking drift without touching source code |
-| `koine_fde_generate_adapter` | **Polyglot adapter codegen**: gate-checked generation for TypeScript / Python / Go / Java clients, servers, or contract tests (`dryRun=true` safe preview by default) |
-| `koine_fde_analyze_vague_demand` | Turns vague business requests into additive-safe suggestion cards + plain-business confirmation questions (zero premature edits) |
+| `koine_fde_check_git_diff` | **Pre-commit Git-diff guardrail**: read-only diff against `HEAD`/`main` blocking breaking API changes with PR Review Markdown |
+| `koine_fde_sandbox_demo` | **10s zero-setup sandbox**: live Koine MCP demo of red-gate blocking, green-gate compatibility, and TS client preview |
+| `koine_fde_audit_history` | **Audit history & PR export**: inspect cumulative gate stats and export ready-to-paste PR review Markdown |
+| `koine_fde_quick_review` | **All-in-one review**: vague demand / transcript + optional legacy repo & PPTX → proposals, MCP gate, and missed NFR audit |
+| `koine_fde_discover_apis` | **Legacy API discovery**: read-only scan returning ranked API docs, routes, and core model schemas |
+| `koine_fde_check_breaking_drift` | **Red/green drift gate**: runs bundled Koine MCP `bridge_validate` + `bridge_check` without editing source code |
+| `koine_fde_generate_adapter` | **Polyglot adapter codegen**: gate-checked generation for TS / Python / Go / Java clients, servers, or contract tests (`dryRun=true` default) |
+| `koine_fde_analyze_vague_demand` | Turns vague business requests into additive-safe proposals + plain-business confirmation choices |
 | `koine_fde_parse_deck` | Zero-dep `.pptx` / `.md` parser extracting upstream/downstream systems, speaker notes, and comments |
-| `koine_fde_signoff_audit` | Post-meeting missed-NFR audit, PPT scope check, and per-change speaker quote evidence chain |
-| `koine_fde_meeting_bridge` | Detects active local meeting apps (Tencent Meeting, Feishu, DingTalk, Zoom, Teams, Meet) and imports `.vtt`/`.srt`/minutes transcripts |
-| `koine_fde_workbench` | On-demand `start` / `status` / `stop` for the local minimalist web meeting workbench (auto-cleaned on Cordis `dispose`) |
+| `koine_fde_signoff_audit` | Post-meeting missed-NFR audit, PPT scope check, and per-change verbatim quote evidence |
+| `koine_fde_meeting_bridge` | Detects active local meeting apps and imports `.vtt`/`.srt`/minutes transcripts |
+| `koine_fde_workbench` | On-demand `start` / `status` / `stop` for the local minimalist web meeting workbench |
 
 ## Try these 3 ways right after enabling
 
-1. Click **Koine Gate** in the left navigation bar to open the native workbench panel and launch a workflow directly into a new chat.
-2. Ask: *"Run `koine_fde_quick_review` on: VIP urgent orders should jump ahead of normal orders, support needs to see who cancelled, legacy mobile apps must not break, and phone numbers must be masked in exports."*
-3. Ask: *"Scan my legacy repo with `koine_fde_discover_apis`, then preview a TypeScript client with `koine_fde_generate_adapter` (`dryRun=true`)."*
+1. Click **Koine Gate** in the left navigation bar and hit **🧪 10s Sandbox Demo** for an instant zero-setup walkthrough.
+2. Before committing: *"Run `koine_fde_check_git_diff` against `HEAD` on this repo and give me a PR review report."*
+3. During requirement review: *"Run `koine_fde_quick_review` on: VIP urgent orders should jump ahead, support needs cancellation tracking, legacy mobile apps must not break."*

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Koine 契约门禁",
-    "description": "面向老系统改造的 DeepSeek Harness 原生可视化契约门禁：侧边栏专属工作台、对话内红绿灯卡片、破坏性接口漂移拦截、老项目 API 扫描、多语言适配代码生成与本机会议雷达。",
+    "description": "面向日常 Git 提交防炸与老系统改造的 DeepSeek Harness 原生契约门禁：侧边栏专属工作台、10 秒内置沙盒体验、Git 改动破坏性拦截、PR 报告导出、多语言适配代码生成与本机会议雷达。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

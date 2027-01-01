@@ -55,18 +55,22 @@ dsh plugin --profile web add ./dist/dsh-plugin-koine
 
 ---
 
-## v0.2.0 新增：DeepSeek Harness 原生 Web 可视化面板与红绿灯卡片
+## v0.3.0 新增：日常 Git 防炸门禁、10 秒内置沙盒与审阅历史账本
 
-- **左侧导航栏「Koine 契约门禁」全宽原生面板**：自动跟随 DeepSeek Harness 浅色 / 深色主题与中英语言切换，集成实时本地工作台与会议雷达探针、交互式改造任务合成台、6 大高频场景一键发往新对话以及 9 项工具目录。
-- **对话内专属红绿灯结果卡片（`tool.call.toolview`）**：调用任一 `koine_fde_*` 工具自动渲染红绿灯裁决徽章、破坏性与兼容计数、业务确认选择题、遗漏隐性约束预警与代码生成预览。
-- **2 项全新实用工具**：`koine_fde_discover_apis`（陌生老仓库 API 契约雷达扫描）与 `koine_fde_generate_adapter`（强制红绿灯门禁通过后生成 TypeScript / Python / Go / Java 兼容客户端与契约测试，默认 `dryRun=true` 安全预览）。
+- **🛡️ `koine_fde_check_git_diff`（高频提交防炸护栏）**：只读抽取 Git 基线（`HEAD` / `main` / 任意 commit）与当前工作区修改后的接口契约，通过真实 Koine MCP 秒级拦截改崩老客户端的 `breaking` 变更，并输出可直接贴进 GitHub/GitLab PR 评论的 Markdown 门禁报告。
+- **🧪 `koine_fde_sandbox_demo`（10 秒零门槛沙盒体验）**：装完插件无需准备老项目或 PPT，在原生面板点一下「10 秒体验红牌拦截」即可现场演绎「红牌阻断改类型 → 绿灯新增可选字段 → TypeScript 兼容客户端预览」，用完零残留自动清理。
+- **📋 `koine_fde_audit_history`（本地契约审阅账本）**：自动记录累计红绿灯拦截统计与最近检查记录，随时一键导出标准 PR Review Markdown 报告。
+- **左侧导航栏「Koine 契约门禁」全宽原生面板 + 全部 12 项工具专属红绿灯卡片（`tool.call.toolview`）**：自适应 DeepSeek Harness 浅色 / 深色主题与中英切换。
 
 ---
 
-## 注册的工具一览（全部 9 项）
+## 注册的工具一览（全部 12 项）
 
 | 工具名 | 作用 |
 | :--- | :--- |
+| `koine_fde_check_git_diff` | **日常提交防炸护栏**：只读对比 Git `HEAD`/`main` 与当前工作区修改，自动拦截改崩老接口并生成 PR Review Markdown 报告 |
+| `koine_fde_sandbox_demo` | **10 秒一键体验沙盒**：无需准备项目或 PPT，现场用真实 Koine MCP 演绎红牌拦截 + 绿灯兼容 + 代码预览（零残留） |
+| `koine_fde_audit_history` | **审阅历史与 PR 报告**：查看本机累计红绿灯检查统计与最近记录，一键导出标准 PR Review Markdown 报告 |
 | `koine_fde_quick_review` | **一键闭环（推荐首试）**：输入客户大白话/会议字幕 + 可选老项目目录与 PPT，一步产出零破坏建议方案卡、Koine MCP 红绿灯验证与会后遗漏约束审计 |
 | `koine_fde_discover_apis` | **老系统 API 契约扫描**：只读扫描陌生老仓库或在线服务 URL，自动发现接口文档、可信度分级、路由清单与核心数据模型字段 |
 | `koine_fde_generate_adapter` | **多语言兼容适配代码生成**：强制先过红绿灯门禁，再生成 TypeScript / Python / Go / Java 客户端、服务端桩或契约测试（默认 `dryRun=true` 安全预览） |
