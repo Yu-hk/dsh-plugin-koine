@@ -9,8 +9,11 @@ Editing legacy production APIs (FastAPI / Spring Boot / Flask / OpenAPI) with AI
 
 **Koine Contract Gate v0.3.0** upgrades the native DeepSeek Harness Web workbench into a **daily Git-diff guardrail + 10s built-in sandbox + 12-tool deterministic contract suite**:
 
-### What's New in v0.3.0
-- **🛡️ `koine_fde_check_git_diff`**: read-only comparison between Git baseline (`HEAD` / `main`) and your working tree using bundled Koine MCP—catches breaking API changes before commit and outputs a ready-to-paste PR Review Markdown report.
+### Dual-Engine Highlights (Meeting Integration + Daily Git-Diff Guardrail)
+- **🎙️ Meeting Software Integration & PPTX Sync (`koine_fde_meeting_bridge` / `koine_fde_parse_deck` / `koine_fde_signoff_audit`)**:
+  - Zero-dependency local meeting radar for **Tencent Meeting, Feishu, DingTalk, WeCom, Zoom, Teams, and Google Meet**, plus `.vtt`/`.srt`/minutes transcript import, PPTX upstream/downstream system parsing, live slide sync & red-circle annotations;
+  - Enforces **zero premature code edits during meetings**: turns plain business demands into additive-safe proposal cards & confirmation choices, then audits missed NFRs (PII masking, timeouts, reconciliation) with **verbatim speaker-quote evidence chains** at sign-off.
+- **🛡️ `koine_fde_check_git_diff`**: read-only comparison between Git baseline (`HEAD` / `main`) and your working tree using bundled Koine MCP—catches breaking API changes before commit and outputs a ready-to-paste PR Review Markdown report (also works standalone via `npx dsh-plugin-koine` & GitHub Action).
 - **🧪 `koine_fde_sandbox_demo`**: zero-setup 10-second live demo running real Koine MCP on an ephemeral FastAPI service + PPTX deck (red-gate block → green-gate pass → TypeScript client preview, auto-cleaned).
 - **📋 `koine_fde_audit_history`**: local persistent audit ledger tracking cumulative red/green checks and exporting PR Review reports.
 - **Native Web Sidebar + 12 Dedicated Traffic-Light Tool Cards**: seamlessly follows host light/dark themes and `zh`/`en` locales.

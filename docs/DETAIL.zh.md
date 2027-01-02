@@ -9,8 +9,11 @@
 
 **Koine 契约门禁 v0.3.0** 现已升级为 **高频日常防炸护栏 + 10 秒零门槛沙盒 + 原生 Web 工作台**，内置 12 项零外部依赖的闭环工具：
 
-### 高频核心亮点（v0.3.0 新增）
-- **🛡️ `koine_fde_check_git_diff`（日常提交防炸）**：只读对比 Git 基线（`HEAD` / `main`）与当前工作区未提交修改，自动拦截破坏老客户端的 `breaking` 变更，并一键产出可贴进 PR 评论的 Markdown 门禁报告。
+### 双引擎核心亮点（会议接入防漏 + 提交前 Git 防炸）
+- **🎙️ 主流会议软件接入 + PPT 架构联动（`koine_fde_meeting_bridge` / `koine_fde_parse_deck` / `koine_fde_signoff_audit`）**：
+  - 零依赖探测本机运行的 **腾讯会议、飞书、钉钉、企业微信、Zoom、Teams、Google Meet**，支持导入 `.vtt`/`.srt`/**飞书妙记 / 腾讯会议纪要 / 钉钉闪记** 与本地极简工作台实时听会（支持 PPT 跟页与 `Ctrl+V` 红圈贴图）；
+  - 严格遵守**会中零抢跑**原则：把客户大白话翻译为零破坏建议方案卡 + 可照念的业务选择题；会后自动审计遗漏隐性约束（脱敏/超时/对账）并为每条改动绑定**发言原话证据链**。
+- **🛡️ `koine_fde_check_git_diff`（日常提交防炸）**：只读对比 Git 基线（`HEAD` / `main`）与当前工作区未提交修改，自动拦截破坏老客户端的 `breaking` 变更，并一键产出可贴进 PR 评论的 Markdown 门禁报告（同步支持独立 `npx dsh-plugin-koine` 与 GitHub Action）。
 - **🧪 `koine_fde_sandbox_demo`（10 秒内置沙盒体验）**：装完就能点！无需准备任何项目或 PPT，现场用真实 Koine MCP 完整演示「红牌拦截改类型 → 绿灯新增可选字段 → 预览生成 TypeScript 客户端」，用完自动清理零残留。
 - **📋 `koine_fde_audit_history`（审阅历史账本）**：自动累计记录每次红绿灯门禁统计并支持随时导出标准 PR Review Markdown 报告。
 - **原生 Web 侧边栏面板 + 全部 12 项工具专属红绿灯卡片**：自动跟随 DeepSeek Harness 浅/深色主题与中英语言切换。

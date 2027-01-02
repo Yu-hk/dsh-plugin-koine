@@ -4,9 +4,9 @@
 
 # 🛡️ dsh-plugin-koine (Koine 契约门禁)
 
-**别让 AI 顺手把你线上老接口改崩了！给 DeepSeek Harness 装一层确定性 Git 防炸红绿灯契约门禁。**
+**别让 AI 听完大白话就改崩线上老接口！无缝接入 6 大主流会议软件 + 提交前确定性 Git 防炸红绿灯契约门禁。**
 
-**Deterministic Git-Diff Breaking-API Guardrail & Native Web Workbench for DeepSeek Harness (`dsh`).**
+**Meeting-to-Contract Guardrail (Tencent Meeting / Feishu / DingTalk / Zoom / Teams + PPTX) & Deterministic Git-Diff Breaking-API Gate for DeepSeek Harness, `npx` CLI & GitHub Actions.**
 
 [![npm version](https://img.shields.io/npm/v/dsh-plugin-koine?color=3b6ef6&label=npm)](https://www.npmjs.com/package/dsh-plugin-koine)
 [![npm downloads](https://img.shields.io/npm/dw/dsh-plugin-koine?color=16a34a&label=downloads)](https://www.npmjs.com/package/dsh-plugin-koine)
@@ -15,7 +15,7 @@
 [![awesome-dsh-plugin](https://img.shields.io/badge/awesome--dsh--plugin-listed-22c55e)](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/Yu-hk__dsh-plugin-koine.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b.svg)](LICENSE)
 
-[⚡ 10 秒安装与零门槛沙盒](#-10-秒安装与零门槛体验) · [📸 原生面板实景](#-deepseek-harness-原生-web-面板与红绿灯卡片) · [🎬 45 秒演示视频](#-演示视频与全流程截图) · [🗳️ 新框架投票 (#1)](https://github.com/Yu-hk/dsh-plugin-koine/issues/1) · [🤝 Good First Issues](https://github.com/Yu-hk/dsh-plugin-koine/labels/good%20first%20issue)
+[⚡ 10 秒安装与 `npx` 沙盒](#-10-秒安装与零门槛体验) · [🎙️ 6 大会议软件接入](#-核心差异化无缝接入-6-大主流会议软件--ppt-架构联动) · [📸 原生面板实景](#-deepseek-harness-原生-web-面板与红绿灯卡片) · [🎬 45 秒演示视频](#-演示视频与全流程截图) · [🗳️ 新框架投票 (#1)](https://github.com/Yu-hk/dsh-plugin-koine/issues/1) · [🤝 Good First Issues](https://github.com/Yu-hk/dsh-plugin-koine/labels/good%20first%20issue)
 
 </div>
 
@@ -43,6 +43,23 @@
 ```
 
 > **零第三方 npm 运行时依赖** · 内置确定性 **Koine MCP** 引擎 · 原生复用 DeepSeek Harness 主题与 React，不嵌 `iframe`。
+
+---
+
+## 🎙️ 核心差异化：无缝接入 6 大主流会议软件 + PPT 架构联动
+
+很多线上接口兼容事故，根源不在写代码那一刻，而在**需求评审会上**——客户只讲大白话、PPT 只有架构框图、会后口头隐性约束（脱敏 / 超时 / 下游联动）全丢了。**Koine 契约门禁**直接把真实会议接入研发闭环：
+
+- **🛰️ 本机活跃会议软件自动雷达**：零依赖探测本机正在运行的 **腾讯会议、飞书、钉钉、企业微信、Zoom、Teams、Google Meet**（自动过滤普通聊天窗防误报）；平时隐身不打扰，开会即提示接入。
+- **📝 多平台字幕 / 智能纪要 + Chrome 实时扩展**：原生解析 `.vtt` / `.srt` 字幕及 **飞书妙记、腾讯会议纪要、钉钉闪记** 与 Webhook（带滑动窗口去重），并配套提供 Chrome / Edge 网页会议字幕实时同步扩展。
+- **📊 PPTX 架构图解析 + 现场红圈标注**：零依赖解析 `.pptx` / `.md` 演示文稿，自动提取上下游外部系统（老 App / WMS / 清分网关）、演讲者备注与批注；本地极简工作台支持会中跟页与 `Ctrl+V` 贴图红圈标注。
+- **🚦 严格两段式零抢跑节奏**：
+  1. **会中绝不改一行源码**：把客户纯大白话实时翻译成**零破坏建议方案卡** + 可直接照念给客户听的**业务选择题追问话术**；
+  2. **会后 FDE 签发台 + 发言原话证据链**：自动捞出遗漏的脱敏 / 超时 / 对账 / 限流约束、核对 PPT 划掉范围，并**为每条待签发改动绑定具体发言原话**。
+
+| 会议室与模糊需求零破坏建议卡 | 会后 FDE 签发台与发言原话证据链 |
+| :---: | :---: |
+| ![Warroom Suggestion Card](assets/02-warroom-suggestion.png) | ![Post-Meeting Signoff Evidence](assets/03-signoff-evidence.png) |
 
 ---
 
