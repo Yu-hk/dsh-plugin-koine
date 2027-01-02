@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-koine",
-  "version": "0.3.1",
-  "description": "Koine Contract Gate: standalone npx CLI, GitHub Action PR guardrail & DeepSeek Harness native Web workbench for deterministic breaking-API checks, 10s sandbox demo, polyglot codegen, and meeting radar.",
+  "version": "0.3.2",
+  "description": "Koine Contract Gate: 6-platform meeting radar & PPTX sync, standalone npx CLI, GitHub Action PR guardrail & DeepSeek Harness native Web workbench for deterministic breaking-API checks.",
   "author": "Yu-hk",
   "homepage": "https://github.com/Yu-hk/dsh-plugin-koine#readme",
   "repository": {

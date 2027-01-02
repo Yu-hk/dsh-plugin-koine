@@ -46,8 +46,8 @@
         "zh": "Koine 契约门禁"
       },
       "description": {
-        "en": "Native DeepSeek Harness Web workbench & traffic-light tool cards for daily Git-diff breaking-API protection and legacy adaptation: 10s built-in sandbox demo, PR review Markdown reports, polyglot adapter codegen, PPTX parsing, and local meeting radar.",
-        "zh": "面向日常 Git 提交防炸与老系统改造的 DeepSeek Harness 原生契约门禁：侧边栏专属工作台、10 秒内置沙盒体验、Git 改动破坏性拦截、PR 报告导出、多语言适配代码生成与本机会议雷达。"
+        "en": "Dual-engine contract gate for legacy APIs: 6-platform meeting radar (Tencent Meeting/Feishu/DingTalk/Zoom/Teams) & PPTX sync with verbatim sign-off evidence, plus pre-commit Git-diff breaking-API blocking, 10s sandbox demo, standalone npx CLI, GitHub Action & native DSH Web workbench.",
+        "zh": "双引擎老系统防炸契约门禁：无缝接入腾讯会议/飞书/钉钉/Zoom/Teams 会议雷达与 PPT 架构联动（会中零抢跑、会后原话证据链），并提供提交前 Git 防炸拦截、10 秒内置沙盒、独立 npx CLI、GitHub Action 与原生 Web 工作台。"
       },
       "icon": "https://raw.githubusercontent.com/Yu-hk/dsh-plugin-koine/main/assets/icon-256.png",
       "author": "Yu-hk",
@@ -64,6 +64,16 @@
         ]
       },
       "versions": [
+        {
+          "version": "0.3.2",
+          "publishTimestamp": 1798880700,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.4.0-0"
+          }
+        },
         {
           "version": "0.3.1",
           "publishTimestamp": 1798878300,

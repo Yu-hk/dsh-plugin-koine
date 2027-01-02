@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Koine 契约门禁",
-    "description": "面向日常 Git 提交防炸与老系统改造的 DeepSeek Harness 原生契约门禁：侧边栏专属工作台、10 秒内置沙盒体验、Git 改动破坏性拦截、PR 报告导出、多语言适配代码生成与本机会议雷达。",
+    "description": "双引擎老系统防炸契约门禁：无缝接入腾讯会议/飞书/钉钉/Zoom/Teams 会议雷达与 PPT 架构联动（会中零抢跑、会后原话证据链），并提供提交前 Git 防炸拦截、10 秒内置沙盒、独立 npx CLI 与原生 Web 工作台。",
     "detail": "docs/DETAIL.zh.md"
   }
 }
