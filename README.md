@@ -48,13 +48,33 @@
 
 ## ⚡ 10 秒安装与零门槛体验
 
-### 1. 一行安装（已同步 npm 官方源与国内 `npmmirror` 镜像）
+### 方式 A：在任意项目直接运行独立 `npx` CLI（无需 DeepSeek Harness！）
+
+不挑 IDE、不挑 AI 工具（Cursor / Claude Code / Windsurf / 任意终端通用），只需 `Node.js >= 24`：
+
+```bash
+# 1. 提交前一键防炸：对比当前 Git 工作区改动与 HEAD（红牌返回退出码 2，绿灯返回 0）
+npx -y dsh-plugin-koine
+
+# 2. 对比 origin/main 并导出标准 PR Review Markdown 报告
+npx -y -p dsh-plugin-koine koine-gate --base origin/main --out-md koine-gate-report.md
+
+# 3. 手边没老项目？10 秒内置沙盒现场看红牌拦截 + 绿灯生成！
+npx -y dsh-plugin-koine sandbox
+```
+
+### 方式 B：开箱即用 GitHub Action（每次提 PR 自动评论红绿灯报告）
+
+把仓库内置模板 [examples/github-action/koine-contract-gate.yml](examples/github-action/koine-contract-gate.yml) 复制到你项目的 `.github/workflows/koine-contract-gate.yml` 即可生效：
+- 每次 Pull Request 自动对比 `origin/<base_ref>` 与当前分支改动；
+- 自动在 PR 下方新建或原地更新（防刷屏）红绿灯契约报告；
+- 一旦触发破坏老客户端的 `breaking` 变更，自动以退出码 `2` 拦截 PR 合并。
+
+### 方式 C：在 DeepSeek Harness 中安装原生可视化插件（已同步 npm 与国内镜像）
 
 ```bash
 dsh plugin --profile web add dsh-plugin-koine
 ```
-
-### 2. 没现成老项目？点一下 10 秒沙盒立即体验！
 
 装完插件后，点击 DeepSeek Harness 左侧导航栏的 **「🛡️ Koine 契约门禁」** → 点右上角 **「🧪 10 秒体验红牌拦截」**（或直接在对话发送下面任意一句）：
 
@@ -128,7 +148,7 @@ dsh plugin --profile web add dsh-plugin-koine
 
 - 🗳️ **[#1 框架支持路线图投票](https://github.com/Yu-hk/dsh-plugin-koine/issues/1)**：Express / NestJS、Go Gin、Django、Swagger 2.0 / Apifox — 点个 Emoji 决定下一版先支持谁！
 - ✨ **[#2 `good first issue`](https://github.com/Yu-hk/dsh-plugin-koine/issues/2)**：支持 `.koine-gate.yml` 自定义忽略路径、内部路由或字段规则
-- ✨ **[#3 `good first issue`](https://github.com/Yu-hk/dsh-plugin-koine/issues/3)**：提供开箱即用的 GitHub Action 模板（提 PR 自动评论红绿灯契约报告）
+- ✅ **[#3 已落地于 v0.3.1](https://github.com/Yu-hk/dsh-plugin-koine/issues/3)**：独立 `npx koine-gate` CLI 与开箱即用 [GitHub Action 模板](examples/github-action/koine-contract-gate.yml)
 - ✨ **[#4 `good first issue`](https://github.com/Yu-hk/dsh-plugin-koine/issues/4)**：会后签发台支持导出可打印 HTML / Markdown 客户签字确认单
 
 如果这个项目帮你在改老系统时避开过一次线上事故，欢迎点一颗 ⭐ **Star** 支持一下！

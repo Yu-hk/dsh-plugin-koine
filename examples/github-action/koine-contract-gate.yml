@@ -1,0 +1,67 @@
+# 复制本文件至你的项目 `.github/workflows/koine-contract-gate.yml` 即可开箱启用：
+# 每次 Pull Request 自动对比目标分支与当前改动，评论红绿灯报告，触发 breaking 破坏性变更自动阻断合入！
+#
+# Copy this file to `.github/workflows/koine-contract-gate.yml` in any FastAPI / Spring Boot / Flask / OpenAPI repo.
+
+name: Koine Contract Gate (API Breaking-Drift Check)
+
+on:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  contract-gate:
+    name: 🛡️ Koine API Breaking-Drift Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run Koine Contract Gate against PR base branch
+        id: koine_gate
+        continue-on-error: true
+        run: |
+          set +e
+          npx -y -p dsh-plugin-koine@latest koine-gate \
+            --base "origin/${{ github.base_ref }}" \
+            --fail-on breaking \
+            --out-md koine-gate-report.md
+          EXIT_CODE=$?
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Post or update PR review comment
+        if: always() && hashFiles('koine-gate-report.md') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const marker = '<!-- koine-contract-gate -->';
+            const report = fs.readFileSync('koine-gate-report.md', 'utf8');
+            const body = `${marker}\n${report}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number });
+            const existing = comments.find(c => (c.body || '').includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Enforce contract gate verdict
+        if: steps.koine_gate.outputs.exit_code != '0'
+        run: |
+          echo "::error::🚨 Koine Contract Gate blocked this PR (exit code: ${{ steps.koine_gate.outputs.exit_code }}). See the PR comment for breaking-drift details."
+          exit ${{ steps.koine_gate.outputs.exit_code }}

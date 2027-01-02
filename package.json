@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-koine",
-  "version": "0.3.0",
-  "description": "Koine Contract Gate for DeepSeek Harness (DSH): Git-diff breaking-API guardrail, 10s built-in sandbox demo, native Web workbench & traffic-light tool cards, polyglot adapter codegen, audit history & PR reports, PPTX parser, and local meeting radar.",
+  "version": "0.3.1",
+  "description": "Koine Contract Gate: standalone npx CLI, GitHub Action PR guardrail & DeepSeek Harness native Web workbench for deterministic breaking-API checks, 10s sandbox demo, polyglot codegen, and meeting radar.",
   "author": "Yu-hk",
   "homepage": "https://github.com/Yu-hk/dsh-plugin-koine#readme",
   "repository": {
@@ -33,6 +33,8 @@
     "icon.svg",
     "locale/*.json",
     "docs/**",
+    "bin/**",
+    "examples/**",
     "cordis.patch.yml",
     "lib/**",
     "vendor/**",
@@ -40,7 +42,9 @@
     "LICENSE"
   ],
   "bin": {
-    "koine-mcp-bridge": "./lib/koine-mcp-bin.mjs"
+    "koine-gate": "bin/koine-gate.js",
+    "dsh-plugin-koine": "bin/koine-gate.js",
+    "koine-mcp-bridge": "bin/koine-mcp-bridge.js"
   },
   "dsh": {
     "bundle": {
