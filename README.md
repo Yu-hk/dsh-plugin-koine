@@ -1,22 +1,112 @@
-# dsh-plugin-koine (Koine 契约门禁)
+<div align="center">
 
-**Koine Contract Gate for DeepSeek Harness (`dsh`)** — Non-breaking legacy API adaptation, vague-demand suggestion cards, PPTX architecture parsing, post-meeting sign-off audit, and a local-first meeting workbench.
+<img src="assets/icon-256.png" alt="Koine Contract Gate" width="96" height="96" />
 
-> 专为 **DeepSeek Harness (`deepseek-ai/deepseek-harness`)** 插件生态打造：基于 Cordis (`apply(ctx)`) 与 `@deepseek-ai/dsh-mcp-client` 双通道接入，零第三方 npm 运行时依赖，内置 Koine 确定性契约门禁引擎。
+# 🛡️ dsh-plugin-koine (Koine 契约门禁)
+
+**别让 AI 顺手把你线上老接口改崩了！给 DeepSeek Harness 装一层确定性 Git 防炸红绿灯契约门禁。**
+
+**Deterministic Git-Diff Breaking-API Guardrail & Native Web Workbench for DeepSeek Harness (`dsh`).**
+
+[![npm version](https://img.shields.io/npm/v/dsh-plugin-koine?color=3b6ef6&label=npm)](https://www.npmjs.com/package/dsh-plugin-koine)
+[![npm downloads](https://img.shields.io/npm/dw/dsh-plugin-koine?color=16a34a&label=downloads)](https://www.npmjs.com/package/dsh-plugin-koine)
+[![GitHub Release](https://img.shields.io/github/v/release/Yu-hk/dsh-plugin-koine?color=0ea5e9)](https://github.com/Yu-hk/dsh-plugin-koine/releases)
+[![DSH Compatible](https://img.shields.io/badge/DeepSeek%20Harness-%3E%3D0.4.0--0-111827)](https://github.com/deepseek-ai/deepseek-harness)
+[![awesome-dsh-plugin](https://img.shields.io/badge/awesome--dsh--plugin-listed-22c55e)](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/Yu-hk__dsh-plugin-koine.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b.svg)](LICENSE)
+
+[⚡ 10 秒安装与零门槛沙盒](#-10-秒安装与零门槛体验) · [📸 原生面板实景](#-deepseek-harness-原生-web-面板与红绿灯卡片) · [🎬 45 秒演示视频](#-演示视频与全流程截图) · [🗳️ 新框架投票 (#1)](https://github.com/Yu-hk/dsh-plugin-koine/issues/1) · [🤝 Good First Issues](https://github.com/Yu-hk/dsh-plugin-koine/labels/good%20first%20issue)
+
+</div>
 
 ---
 
-## 演示视频与实景预览（Demo Video & Screenshots）
+## 🚨 一眼看懂：它帮你拦住什么事故？
+
+用 AI 改老项目（FastAPI / Spring Boot / Flask / OpenAPI）时，只需一行疏忽就能把线上老 App 或下游系统搞崩。提交前跑一次 **`koine_fde_check_git_diff`**（纯只读，绝不改动工作区）：
+
+```diff
+# 场景 1：AI 顺手把 Order.status 从 string 改成 int
+- status: str
++ status: int
+# 👉 Koine 契约门禁瞬间红牌阻断：
+🚨 RED GATE · 破坏性变更阻断（HEAD → working tree）
+   breaking=1 · additive=0 · cosmetic=0
+   - changed Order.status: [breaking] type changed from string to int
+   ✅ 已自动生成可贴进 PR 评论的标准 Markdown 门禁报告
+
+# 场景 2：改为保留旧字段，仅新增可选字段 priority / cancelled_by
++ priority: Optional[str] = None
++ cancelled_by: Optional[str] = None
+# 👉 确定性校验零破坏放行，并可直接预览生成 TypeScript / Python / Go / Java 客户端：
+✅ GREEN GATE · 向后兼容放行（breaking=0 · additive=2）
+```
+
+> **零第三方 npm 运行时依赖** · 内置确定性 **Koine MCP** 引擎 · 原生复用 DeepSeek Harness 主题与 React，不嵌 `iframe`。
+
+---
+
+## ⚡ 10 秒安装与零门槛体验
+
+### 1. 一行安装（已同步 npm 官方源与国内 `npmmirror` 镜像）
+
+```bash
+dsh plugin --profile web add dsh-plugin-koine
+```
+
+### 2. 没现成老项目？点一下 10 秒沙盒立即体验！
+
+装完插件后，点击 DeepSeek Harness 左侧导航栏的 **「🛡️ Koine 契约门禁」** → 点右上角 **「🧪 10 秒体验红牌拦截」**（或直接在对话发送下面任意一句）：
+
+- **零门槛沙盒体验**：*“运行 `koine_fde_sandbox_demo`，现场演示红牌拦截改类型、绿灯新增可选字段和 TypeScript 客户端预览。”*
+- **日常提交前防炸**：*“用 `koine_fde_check_git_diff` 检查当前 Git 仓库改动相对 `HEAD` 有没有改崩老接口，输出 PR Review Markdown 报告。”*
+- **需求评审不抢跑**：*“用 `koine_fde_quick_review` 评估：VIP 急单要优先派单、客服要查谁取消的、老 App 千万别搞崩、导出报表手机号必须脱敏。”*
+
+---
+
+## 📸 DeepSeek Harness 原生 Web 面板与红绿灯卡片
+
+严格遵循 DSH `v0.4.0+` 官方 Client 规范（仅依赖宿主 `react` 与 `--dsw-alias-*` 主题变量），自动适配浅色 / 深色模式与中英文切换：
+
+| 浅色模式 (Light Theme) | 深色模式 (Dark Theme) |
+| :---: | :---: |
+| ![Koine Native Panel Light](assets/06-dsh-native-panel-light.png) | ![Koine Native Panel Dark](assets/07-dsh-native-panel-dark.png) |
+
+- **左侧导航原生全宽工作台**：顶部 **「🧪 10 秒体验红牌拦截」** 快捷入口、本地工作台与会议雷达实时探针、默认首屏 **「🛡️ Git 改动防炸检查」** 任务合成台（一键发往新对话执行）、6 大高频场景快捷卡与可筛选的 12 项工具目录。
+- **对话内专属红绿灯卡片（`tool.call.toolview`）**：全部 12 项工具自动渲染 ✅ 绿灯通过 / 🚨 红牌阻断 / ⚠️ 隐性约束预警徽章、`breaking/additive` 计数、业务确认选择题、PR Review Markdown 报告块与代码预览。
+
+---
+
+## 🛠️ 全部 12 项闭环工具一览
+
+| 分类 | 工具名 | 一句话作用 |
+| :--- | :--- | :--- |
+| **日常防炸** | `koine_fde_check_git_diff` | **提交前 Git 防炸护栏**：只读对比 `HEAD`/`main` 与工作区修改，拦截 `breaking` 漂移并输出 PR Review Markdown |
+| **快速体验** | `koine_fde_sandbox_demo` | **10 秒零门槛沙盒**：内置微型 FastAPI 老项目与 PPTX，现场演绎红牌阻断 → 绿灯兼容 → TS 代码预览（零残留） |
+| **审阅账本** | `koine_fde_audit_history` | 查看本机累计红绿灯拦截统计与历史记录，随时导出标准 GitHub/GitLab PR 评论报告 |
+| **一键闭环** | `koine_fde_quick_review` | 输入客户大白话/字幕 + 可选老项目与 PPT，一步出零破坏建议方案卡、Koine MCP 红绿灯验证与遗漏审计 |
+| **摸底扫描** | `koine_fde_discover_apis` | 只读扫描陌生老仓库或在线 URL，列出接口文档可信度分级、路由清单与核心数据模型 |
+| **兼容生成** | `koine_fde_generate_adapter` | **强制先过红绿灯门禁**，再生成 TypeScript / Python / Go / Java 客户端、服务端桩或契约测试（默认 `dryRun=true`） |
+| **漂移门禁** | `koine_fde_check_breaking_drift` | 不改源码，直接校验候选 `ChangeOps` 是否触发破坏老客户端的 `breaking` 红牌 |
+| **需求翻译** | `koine_fde_analyze_vague_demand` | 纯大白话模糊需求 → 零破坏建议方案卡 + 可直接照念给客户听的业务选择题话术（严格零抢跑） |
+| **架构解析** | `koine_fde_parse_deck` | 零依赖解析 `.pptx` / `.md` 演示文稿，提取上下游外部系统（WMS/ERP/老 App）、备注与批注 |
+| **会后审计** | `koine_fde_signoff_audit` | 捞出遗漏隐性约束（脱敏/超时/对账）+ PPT 范围核对 + 逐项发言原话证据链绑定 |
+| **会议雷达** | `koine_fde_meeting_bridge` | 探测本机活跃会议软件（腾讯会议/飞书/钉钉/企微/Zoom/Teams/Meet），或导入 `.vtt`/`.srt`/妙记自动分析 |
+| **本地工作台** | `koine_fde_workbench` | 按需 `start` / `status` / `stop` 本地 127.0.0.1 极简 Web 会议工作台（Cordis `dispose` 自动回收端口） |
+
+---
+
+## 🎬 演示视频与全流程截图
 
 ![Koine Contract Gate Live Preview](assets/koine-preview.gif)
 
 | 版本 | 时长 / 分辨率 | 内容说明 | 观看 / 下载 |
 | :--- | :--- | :--- | :--- |
-| **精华快剪版（45s Hook）** | 54.6s · 1080p 带中文旁白 | 一分钟速览：模糊业务需求 → 零破坏建议方案卡 → 破坏性红牌拦截 → 会后签发原话证据链 | [Koine-Contract-Gate-45s-Demo-1080p.mp4](https://github.com/Yu-hk/dsh-plugin-koine/releases/download/v0.1.0/Koine-Contract-Gate-45s-Demo-1080p.mp4) |
+| **精华快剪版（45s Hook）** | 54.6s · 1080p 带中文旁白 | 一分钟速览：模糊需求 → 零破坏建议方案卡 → 破坏性红牌拦截 → 会后签发原话证据链 | [Koine-Contract-Gate-45s-Demo-1080p.mp4](https://github.com/Yu-hk/dsh-plugin-koine/releases/download/v0.1.0/Koine-Contract-Gate-45s-Demo-1080p.mp4) |
 | **全流程实战完整版** | 101.3s · 1080p 带中文旁白 | 完整演示极简工作台、PPT 架构跟页与现场标注、会中防误触护栏、会后签发与 4 列架构拓扑 | [Koine-Contract-Gate-Full-Showcase-1080p.mp4](https://github.com/Yu-hk/dsh-plugin-koine/releases/download/v0.1.0/Koine-Contract-Gate-Full-Showcase-1080p.mp4) |
 
 <details>
-<summary>点击展开 5 张核心界面实景截图（已配置 <code>screenshots.json</code> 供 DSH 市场展示）</summary>
+<summary>点击展开本地 FDE 会议工作台实景截图（5 张）</summary>
 
 | 极简首页 | 会议室与模糊需求建议卡 |
 | :---: | :---: |
@@ -32,71 +122,27 @@
 
 ---
 
-## 安装与启用（Install in DeepSeek Harness）
+## 🗳️ 路线图投票 & 欢迎贡献 (`Good First Issues`)
 
-### 方式一：通过 DSH CLI 一键安装（推荐）
+如果你希望支持更多后端框架或参与开源共建，欢迎直接点进下方公开 Issue 投票或认领任务（2 分钟即可本地跑通，详见 [CONTRIBUTING.md](CONTRIBUTING.md)）：
+
+- 🗳️ **[#1 框架支持路线图投票](https://github.com/Yu-hk/dsh-plugin-koine/issues/1)**：Express / NestJS、Go Gin、Django、Swagger 2.0 / Apifox — 点个 Emoji 决定下一版先支持谁！
+- ✨ **[#2 `good first issue`](https://github.com/Yu-hk/dsh-plugin-koine/issues/2)**：支持 `.koine-gate.yml` 自定义忽略路径、内部路由或字段规则
+- ✨ **[#3 `good first issue`](https://github.com/Yu-hk/dsh-plugin-koine/issues/3)**：提供开箱即用的 GitHub Action 模板（提 PR 自动评论红绿灯契约报告）
+- ✨ **[#4 `good first issue`](https://github.com/Yu-hk/dsh-plugin-koine/issues/4)**：会后签发台支持导出可打印 HTML / Markdown 客户签字确认单
+
+如果这个项目帮你在改老系统时避开过一次线上事故，欢迎点一颗 ⭐ **Star** 支持一下！
+
+---
+
+## 安装与配置补充
 
 ```bash
-# 从 npm 安装（发布到 npm 后）
+# 从 npm 安装（推荐）
 dsh plugin --profile web add dsh-plugin-koine
 
-# 从 GitHub 仓库直接安装
+# 或直接从 GitHub 安装
 dsh plugin --profile web add github:Yu-hk/dsh-plugin-koine
-
-# 本地目录安装测试
-dsh plugin --profile web add ./dist/dsh-plugin-koine
 ```
 
-### 方式二：手动加入 `cordis.patch.yml`
-
-本插件已按 DeepSeek Harness v0.4.0+ 官方规范配置 `package.json`（`dsh.bundle.patch: "./cordis.patch.yml"`、`engines.dsh: ">=0.4.0-0"`、`locale/*.json` 中英展示元信息与 `icon.svg`）：
-1. 默认通过 `cordis.patch.yml`（`- insert:`）挂载 **`dsh-plugin-koine`**（`id: koine`），经 `ctx.tools.register(...)` 注册 5 项实战工具（内置真实 Koine MCP 引擎并在 Cordis `dispose` 生命周期自动回收本地端口与子进程）；
-2. 同时暴露可执行入口 `koine-mcp-bridge`（`./lib/koine-mcp-bin.mjs`），如需在独立 MCP 槽位暴露原始 `mcp__koine__bridge_*` 工具，可额外挂载 `@deepseek-ai/dsh-mcp-client`。
-
----
-
-## v0.3.0 新增：日常 Git 防炸门禁、10 秒内置沙盒与审阅历史账本
-
-- **🛡️ `koine_fde_check_git_diff`（高频提交防炸护栏）**：只读抽取 Git 基线（`HEAD` / `main` / 任意 commit）与当前工作区修改后的接口契约，通过真实 Koine MCP 秒级拦截改崩老客户端的 `breaking` 变更，并输出可直接贴进 GitHub/GitLab PR 评论的 Markdown 门禁报告。
-- **🧪 `koine_fde_sandbox_demo`（10 秒零门槛沙盒体验）**：装完插件无需准备老项目或 PPT，在原生面板点一下「10 秒体验红牌拦截」即可现场演绎「红牌阻断改类型 → 绿灯新增可选字段 → TypeScript 兼容客户端预览」，用完零残留自动清理。
-- **📋 `koine_fde_audit_history`（本地契约审阅账本）**：自动记录累计红绿灯拦截统计与最近检查记录，随时一键导出标准 PR Review Markdown 报告。
-- **左侧导航栏「Koine 契约门禁」全宽原生面板 + 全部 12 项工具专属红绿灯卡片（`tool.call.toolview`）**：自适应 DeepSeek Harness 浅色 / 深色主题与中英切换。
-
----
-
-## 注册的工具一览（全部 12 项）
-
-| 工具名 | 作用 |
-| :--- | :--- |
-| `koine_fde_check_git_diff` | **日常提交防炸护栏**：只读对比 Git `HEAD`/`main` 与当前工作区修改，自动拦截改崩老接口并生成 PR Review Markdown 报告 |
-| `koine_fde_sandbox_demo` | **10 秒一键体验沙盒**：无需准备项目或 PPT，现场用真实 Koine MCP 演绎红牌拦截 + 绿灯兼容 + 代码预览（零残留） |
-| `koine_fde_audit_history` | **审阅历史与 PR 报告**：查看本机累计红绿灯检查统计与最近记录，一键导出标准 PR Review Markdown 报告 |
-| `koine_fde_quick_review` | **一键闭环（推荐首试）**：输入客户大白话/会议字幕 + 可选老项目目录与 PPT，一步产出零破坏建议方案卡、Koine MCP 红绿灯验证与会后遗漏约束审计 |
-| `koine_fde_discover_apis` | **老系统 API 契约扫描**：只读扫描陌生老仓库或在线服务 URL，自动发现接口文档、可信度分级、路由清单与核心数据模型字段 |
-| `koine_fde_generate_adapter` | **多语言兼容适配代码生成**：强制先过红绿灯门禁，再生成 TypeScript / Python / Go / Java 客户端、服务端桩或契约测试（默认 `dryRun=true` 安全预览） |
-| `mcp__koine__bridge_*` | Koine 原生 6 大确定性契约工具（`discover` / `extract` / `validate` / `check` / `generate` 等） |
-| `koine_fde_parse_deck` | 零依赖解析 `.pptx` / `.md` 演示文稿，提取架构框图外部系统（WMS/ERP/老 App）、演讲者备注与批注 |
-| `koine_fde_analyze_vague_demand` | 把客户纯大白话模糊需求翻译为零破坏建议方案卡 + 可直接照念的业务选择题话术（严格零抢跑） |
-| `koine_fde_check_breaking_drift` | 对老系统（FastAPI / Spring Boot / Flask / OpenAPI）校验候选 `ChangeOps` 是否触发破坏性红牌（不动源码） |
-| `koine_fde_signoff_audit` | 会后 FDE 签发遗漏约束审计（脱敏/超时/对账）+ PPT 范围核对 + 逐项原话证据链绑定 |
-| `koine_fde_workbench` | 按需 `start` / `status` / `stop` 完整的 Koine-FDE 极简本地 Web 会议工作台 |
-| `koine_fde_meeting_bridge` | 探测本机活跃会议软件（腾讯会议/飞书/钉钉/企业微信/Zoom/Teams/Google Meet），或导入 `.vtt`/`.srt`/飞书妙记/腾讯会议纪要并输出建议方案卡与遗漏审计 |
-
----
-
-## 对话示例（在 DeepSeek Harness 中直接说）
-
-- *“解析一下 `D:\docs\订单二期架构.pptx`，把里面的外部上下游系统列出来。”*
-- *“客户刚才说‘VIP 急单要排最前面，客服要查谁取消的，老 App 不能炸’，帮我出一张零破坏建议方案卡和追问话术。”*
-- *“帮我用 Koine 检查一下，如果把 `D:\work\orders-api` 里的 `Order.status` 改成 `int`，会不会触发 breaking 破坏性漂移？”*
-- *“启动 Koine-FDE 本地会议工作台，我要进会议室做 PPT 红圈标注和会后签发。”*
-
----
-
-## 社区收录清单（GitHub Topics & Awesome List）
-
-发布至 GitHub 后建议添加以下 Topics 以便被 DSH Market 自动收录：
-- `dsh-plugin`
-- `deepseek-harness-plugin`
-- `cordis`
-- `mcp`
+插件通过 `cordis.patch.yml` 自动挂载 `dsh-plugin-koine`（`id: koine`），同时暴露独立 MCP 桥接入口 `lib/koine-mcp-bin.mjs` 供 `@deepseek-ai/dsh-mcp-client` 按需挂载原始 `mcp__koine__bridge_*` 工具。
